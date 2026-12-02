@@ -12,6 +12,7 @@ import (
 )
 
 const businessPrefix = "/api/v1"
+const businessTimeout = 10 * time.Second
 
 func isBusinessPath(path string) bool {
 	return path == businessPrefix || strings.HasPrefix(path, businessPrefix+"/")
@@ -43,7 +44,9 @@ func businessRequests() gin.HandlerFunc {
 			panic("cannot generate request identifier")
 		}
 		traceID := hex.EncodeToString(id[:])
-		c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), traceIDKey{}, traceID))
+		ctx, cancel := context.WithTimeout(c.Request.Context(), businessTimeout)
+		defer cancel()
+		c.Request = c.Request.WithContext(context.WithValue(ctx, traceIDKey{}, traceID))
 		c.Header("X-Request-ID", traceID)
 		recovery(c)
 		logrus.WithFields(logrus.Fields{
