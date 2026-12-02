@@ -11,3 +11,18 @@ Cobra 的 `--addr` 优先于环境变量 `XH_ADDR`，其次读取 `configs/confi
 在已有 xcook 服务的 Docker 主机上，从本目录运行 `docker compose up -d --build`。容器通过外部网络 `umifox-net` 访问 `mysql8:3306` 和 `redis:6379`。宿主机默认发布端口为 8080，可通过 `KIT_PORT` 覆盖。在 Docker 网络外直接运行 Go 时，需将 DSN 中的主机及端口改为可访问的 MySQL 地址。
 
 微信沿用 xcook 的 `WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。七牛使用 `QINIU_*` 配置区域、空间、访问域名和密钥。Redis 使用 `REDIS_ADDR`、`REDIS_PASSWORD` 和 `REDIS_DB`。这些变量供后端业务代码读取，目前健康检查只探测 MySQL。
+
+## 服务器部署
+
+在服务器的 Git 仓库中，将 `.env` 放在 `backend/docker-compose.yml` 同目录，然后执行：
+
+```bash
+cd backend
+bash deploy.sh develop/1.1
+```
+
+省略参数时使用当前检出的分支。脚本从 `origin` 拉取指定分支的最新提交，从临时目录构建，并使用该提交的 Compose 配置启动 `kit-api`，等待容器健康。服务器的 Git 工作区保留在原分支。数据库迁移仍按上面的发布说明独立执行。
+
+服务器也可将脚本放在已有服务目录（如 `/opt/xh-api`）的 `docker-compose.yml` 和 `.env` 旁边。该目录没有 Git 工作区时，脚本从 GitHub 拉取代码，在 `.deploy-repo.git` 中维护独立工作区。服务目录下的 `backend/` 链接到该工作区的后端源码，每次部署更新到指定提交并从这里构建。服务器 Compose 文件的 `build` 可设为 `./backend`。此模式默认部署 `master`。执行 `./deploy.sh --sync-only master` 可单独更新源码。
+
+`develop/1.1`、`release/1.1` 和 `fix/1.1` 的首个镜像标签分别为 `1.1.001.bata`、`1.1.001.release` 和 `1.1.001.fix`。`master` 和 `main` 使用分支名代替版本号，例如 `master.001.release`。序号按版本和后缀独立递增，记录在服务器仓库的 Git 目录中。已构建的序号即使启动失败也会保留。
