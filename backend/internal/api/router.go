@@ -1,4 +1,4 @@
-package httpapi
+package api
 
 import (
 	"context"
@@ -12,6 +12,12 @@ type Pinger interface{ PingContext(context.Context) error }
 func Router(db Pinger) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery())
+	r.Use(businessRequests())
+	r.NoRoute(func(c *gin.Context) {
+		if isBusinessPath(c.Request.URL.Path) {
+			Fail(c, ResourceNotFound)
+		}
+	})
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 	r.GET("/readyz", func(c *gin.Context) {
 		if db != nil {

@@ -12,7 +12,7 @@ description: 在星禾小灶 xh_kit 项目中开发、测试或排查 Go 后端�
 | 要修改的行为 | 入口与约定 |
 | --- | --- |
 | 启动、配置、依赖装配、退出 | `backend/cmd/app/main.go` 管理服务和连接池的生命周期。收到 SIGINT 或 SIGTERM 后有 10 秒完成 HTTP 优雅关闭。 |
-| HTTP 路由与探针 | 在 `backend/internal/httpapi/router.go` 注册 Gin 路由。探针依赖小接口 `Pinger`，可在同目录的 `router_test.go` 用 httptest 和替身覆盖数据库故障。 |
+| HTTP 路由与探针 | 在 `backend/internal/api/router.go` 注册 Gin 路由。探针依赖小接口 `Pinger`，可在同目录的 `router_test.go` 用 httptest 和替身覆盖数据库故障。 |
 | 数据库访问 | `backend/internal/database/database.go` 创建 Store。`Store.SQL` 提供 sqlx，`Store.ORM` 提供 GORM，两者共享同一 database/sql 连接池。新增查询复用该池，并传递请求上下文。 |
 | 表结构与业务约束 | 先读 `db/数据库设计.md` 理解业务语义，再对照 `db/schema.sql` 核实列、索引和约束。脚本面向 MySQL 8.4 空库的一次性初始化，DATETIME(6) 按 UTC 写入。服务启动时不执行迁移。 |
 | 配置与打包 | 本地配置在 `backend/configs/config.yaml`，启动示例在 `backend/README.md`。镜像使用 `backend/Dockerfile` 多阶段构建；若新增编译所需的顶层目录，检查构建阶段的 COPY 列表。 |

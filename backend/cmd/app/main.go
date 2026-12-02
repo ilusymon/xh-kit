@@ -15,8 +15,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/subosito/gotenv"
+	"xh_kit/backend/internal/api"
 	"xh_kit/backend/internal/database"
-	"xh_kit/backend/internal/httpapi"
 )
 
 func main() {
@@ -49,7 +49,7 @@ func run(cmd *cobra.Command, _ []string) error {
 		logrus.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
 	}
 	gin.SetMode(gin.ReleaseMode)
-	var db httpapi.Pinger
+	var db api.Pinger
 	if dsn := cfg.GetString("mysql_dsn"); dsn != "" {
 		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
 		store, err := database.Open(ctx, dsn)
@@ -60,7 +60,7 @@ func run(cmd *cobra.Command, _ []string) error {
 		defer store.SQL.Close()
 		db = store.SQL
 	}
-	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: httpapi.Router(db), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: api.Router(db), ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	listener, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
