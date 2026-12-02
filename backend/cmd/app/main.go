@@ -14,6 +14,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"github.com/subosito/gotenv"
 	"xh_kit/backend/internal/database"
 	"xh_kit/backend/internal/httpapi"
 )
@@ -29,20 +30,20 @@ func main() {
 }
 
 func run(cmd *cobra.Command, _ []string) error {
+	if err := gotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return errors.New("cannot load backend .env")
+	}
 	cfg := viper.New()
-	cfg.SetEnvPrefix("XH")
-	cfg.AutomaticEnv()
 	cfg.SetConfigName("config")
 	cfg.AddConfigPath("configs")
+	if err := readConfig(cfg); err != nil {
+		return err
+	}
+	cfg.SetEnvPrefix("XH")
+	cfg.AutomaticEnv()
 	cfg.SetDefault("addr", ":8080")
 	if err := cfg.BindPFlag("addr", cmd.Flags().Lookup("addr")); err != nil {
 		return err
-	}
-	if err := cfg.ReadInConfig(); err != nil {
-		var missing viper.ConfigFileNotFoundError
-		if !errors.As(err, &missing) {
-			return err
-		}
 	}
 	if cfg.GetString("env") == "production" {
 		logrus.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})

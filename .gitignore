@@ -1,0 +1,11 @@
+# Local IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local environment variables
+.env
+
+# Mini program dependencies and local developer settings
+node_modules/
+/miniprogram/project.private.config.json

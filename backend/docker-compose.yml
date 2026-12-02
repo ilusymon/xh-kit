@@ -1,0 +1,35 @@
+name: xh-kit
+services:
+  kit-api:
+    build: .
+    image: xh-kit-api:latest
+    restart: unless-stopped
+    environment:
+      - XH_ADDR=:8080
+      - XH_ENV=${XH_ENV:-production}
+      - XH_MYSQL_DSN
+      - REDIS_ADDR
+      - REDIS_PASSWORD
+      - REDIS_DB
+      - WECHAT_APP_ID
+      - WECHAT_APP_SECRET
+      - IMAGE_STORAGE_PROVIDER
+      - QINIU_REGION
+      - QINIU_S3_BUCKET
+      - QINIU_PUBLIC_BASE_URL
+      - QINIU_ACCESS_KEY
+      - QINIU_SECRET_KEY
+    ports:
+      - "${KIT_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - umifox-net
+
+networks:
+  umifox-net:
+    external: true

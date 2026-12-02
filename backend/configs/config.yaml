@@ -1,3 +1,20 @@
-addr: ":8080"
-env: development
-mysql_dsn: ""
+addr: "${XH_ADDR::8080}"
+env: "${XH_ENV:development}"
+mysql_dsn: "${XH_MYSQL_DSN:}"
+
+redis:
+  addr: "${REDIS_ADDR:redis:6379}"
+  password: "${REDIS_PASSWORD:}"
+  db: "${REDIS_DB:0}"
+
+wechat:
+  app_id: "${WECHAT_APP_ID:}"
+  app_secret: "${WECHAT_APP_SECRET:}"
+
+image_storage_provider: "${IMAGE_STORAGE_PROVIDER:qiniu}"
+qiniu:
+  region: "${QINIU_REGION:}"
+  s3_bucket: "${QINIU_S3_BUCKET:}"
+  public_base_url: "${QINIU_PUBLIC_BASE_URL:}"
+  access_key: "${QINIU_ACCESS_KEY:}"
+  secret_key: "${QINIU_SECRET_KEY:}"
