@@ -1,5 +1,7 @@
 # 星禾小灶 · 微信小程序前台
 
+首次检出后，将本目录中的 `config/secret.config.example.js` 复制为 `config/secret.config.js` 并填写配置。
+
 在微信开发者工具中选择「小程序 → 导入」，直接选择 `xh_kit/miniprogram/` 文件夹，点击「编译」。该目录下同时包含 `project.config.json` 和 `app.json`，AppID 已配置为 `wx167ec4dc5c054ead`。无需解压、安装 npm 依赖或启动后端。
 
 ## 体验路径
@@ -14,3 +16,13 @@
 `model/seed.js` 来自交付包的示例数据。首次使用按本机日期初始化；之后点菜、安排、笔记和收藏保存在本机微信缓存，设备之间不互通。「我的 → 重置演示数据」恢复初始状态。示例图随包提供，用户选的照片仅保存到小程序本地。附近距离为 mock，不请求定位；邀请、采购与餐后群分享按钮只预览卡片，不发送消息。
 
 页面在 `pages/`，交互逻辑在 `features/`，跨页状态和用量计算在 `model/store.js`。
+
+## 业务请求
+
+业务页通过 `getApp().api` 发起请求。后端根地址取自本地 `config/secret.config.js` 的 `API_BASE_URL`。填写字符串时，各版本共用该地址；需要分环境时，填写含 `develop`、`trial`、`release` 的地址对象。体验版和正式版使用已登记的 HTTPS 域名。
+
+- 查询使用 `api.request({ path: '/notes', data: { limit: 20 } })`。路径相对于 `/api/v1`，结果保留 `data` 和 `trace_id`。异常的 `code`、`status`、`details` 可用于区分登录失效、家庭权限、版本冲突和字段错误。
+- 登录请求传 `auth: false`。取得 R01 登录响应后调用 `api.setSession(result.data)`，受保护请求会附带 Bearer 令牌。会话缓存按环境和地址隔离。
+- 录菜等按请求号去重的接口，首次提交时保存 `const submission = api.createSubmission({ path, data: form })` 并调用 `submission.send()`。遇到可重试的网络错误时再次调用同一对象的 `send()`。用户修改表单或发起新提交时创建新对象。普通写操作使用 `api.request`，由业务页处理失败结果。
+
+开发者工具的「R04 业务请求联调」编译模式使用独立的内存会话和测试响应。三种演示步骤及自动化测试命令见 [R04 验收用例](../doc/需求单/R04-小程序统一发起业务请求.md)。

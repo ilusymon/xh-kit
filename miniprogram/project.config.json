@@ -13,6 +13,13 @@
     },
     "useCompilerPlugins": false
   },
+  "condition": {
+    "miniprogram": {
+      "list": [
+        { "name": "R04 业务请求联调", "pathName": "pages/request-demo/request-demo", "query": "" }
+      ]
+    }
+  },
   "compileType": "miniprogram",
   "miniprogramRoot": "./",
   "projectname": "xinghe-xiaozao",

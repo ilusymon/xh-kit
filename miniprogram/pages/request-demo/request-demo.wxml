@@ -1,0 +1,22 @@
+<view wx:if="{{enabled}}" class="pad">
+  <view class="formPanel">
+    <view class="formField">
+      <view class="label">测试响应</view>
+      <view class="chips">
+        <button wx:for="{{scenarios}}" wx:key="value" data-value="{{item.value}}"
+          class="chip {{scenario===item.value?'on':''}}" bindtap="changeScenario"
+          disabled="{{state==='sending'}}">{{item.label}}</button>
+      </view>
+    </view>
+    <view class="formField">
+      <view class="label">测试菜名</view>
+      <input class="input" maxlength="12" placeholder="比如番茄炒蛋" value="{{name}}"
+        disabled="{{state==='loading'||state==='loadError'||state==='sending'}}" bindinput="editName"/>
+    </view>
+  </view>
+  <view class="small mt12" role="status">{{message}}</view>
+  <button wx:if="{{state==='loadError'}}" class="btn mt12" bindtap="loadRecipes">重新加载</button>
+  <button wx:elif="{{state==='expired'}}" class="btn mt12" bindtap="restoreSession">恢复测试会话</button>
+  <button wx:else class="btn mt12" bindtap="submit" loading="{{state==='sending'}}"
+    disabled="{{state!=='ready'&&state!=='retry'}}">{{state==='retry'?'按原提交重试':'提交测试菜谱'}}</button>
+</view>

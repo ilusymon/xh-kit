@@ -14,7 +14,8 @@
     "pages/post/post",
     "pages/publish/publish",
     "pages/family/family",
-    "pages/favs/favs"
+    "pages/favs/favs",
+    "pages/request-demo/request-demo"
   ],
   "window": {
     "navigationStyle": "custom",

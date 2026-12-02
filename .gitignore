@@ -9,3 +9,4 @@ Thumbs.db
 # Mini program dependencies and local developer settings
 node_modules/
 /miniprogram/project.private.config.json
+/miniprogram/config/secret.config.js
