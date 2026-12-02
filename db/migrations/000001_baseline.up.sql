@@ -1,5 +1,5 @@
 -- 星禾小灶 · 原型 v4 / MySQL 8.4 LTS
--- 用 mysql 客户端在选定的空数据库执行一次。所有 DATETIME(6) 按 UTC 写入。
+-- golang-migrate V1。所有 DATETIME(6) 按 UTC 写入。
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION time_zone = '+00:00';
 
@@ -282,7 +282,6 @@ CREATE TABLE cook_run_step (
 CREATE INDEX run_timeline ON cook_run_step (run_id, start_sec, recipe_id);
 
 -- 时间轴在开火事务内按各灶的 start_sec 升序写入，允许初始等待和两步之间的空档。
-DELIMITER $$
 CREATE TRIGGER cook_step_reserve_lane BEFORE INSERT ON cook_run_step
 FOR EACH ROW
 BEGIN
@@ -293,8 +292,7 @@ BEGIN
     IF ROW_COUNT() <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid lane or step overlaps the existing schedule';
     END IF;
-END$$
-DELIMITER ;
+END;
 
 CREATE TRIGGER cook_step_keep_snapshot BEFORE UPDATE ON cook_run_step
 FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cooking step snapshots are immutable';
@@ -329,15 +327,13 @@ ALTER TABLE recipe ADD FOREIGN KEY (source_note_id, source_recipe_id)
     REFERENCES note (id, attached_recipe_id);
 
 -- 来源在创建副本时指定，后续编辑只能修改菜谱内容。
-DELIMITER $$
 CREATE TRIGGER recipe_keep_origin BEFORE UPDATE ON recipe
 FOR EACH ROW
 BEGIN
     IF NOT (OLD.source_note_id <=> NEW.source_note_id AND OLD.source_recipe_id <=> NEW.source_recipe_id) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Recipe origin is immutable';
     END IF;
-END$$
-DELIMITER ;
+END;
 
 CREATE TABLE note_channel (
     note_id bigint NOT NULL COMMENT '笔记ID',
