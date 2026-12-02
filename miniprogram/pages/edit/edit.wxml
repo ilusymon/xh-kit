@@ -1,0 +1,94 @@
+<import src="../../templates/ui.wxml"/>
+<view class="withFoot">
+  <template is="nav" data="{{nav,back:true,title:orig?'编辑 '+orig.name:'录一道家里的菜'}}"/>
+  <view class="pad">
+    <view class="row intro">
+      <view class="editPhoto center" bindtap="photoSheet">
+        <image wx:if="{{preview.pic}}" src="{{preview.pic}}" mode="aspectFill"/>
+        <block wx:else>
+          <image class="camera" src="/images/camera.svg"/>
+          <view class="small">加照片</view>
+        </block>
+      </view>
+      <view class="grow">
+        <input class="input" placeholder="菜名，比如 红烧肉" maxlength="12" value="{{form.name}}" data-field="name" bindinput="field"/>
+        <view class="mt12">
+          <template is="heat" data="{{r:preview,h:16}}"/>
+        </view>
+        <view wx:if="{{!orig&&!form.name}}" class="blue small mt8" bindtap="sample">用示例填一下 ›</view>
+      </view>
+    </view>
+    <view class="formPanel">
+      <view class="formField">
+        <view class="label">谁的拿手</view>
+        <view class="chips">
+          <view wx:for="{{members}}" wx:key="name" class="chip minirow {{form.who===item.name?'on':''}}" data-field="who" data-value="{{item.name}}" bindtap="choice">
+            <template is="avatar" data="{{user:item,size:36}}"/>{{item.name===me?'我':item.name}}</view>
+        </view>
+      </view>
+      <view class="formField">
+        <view class="label">分类</view>
+        <view class="chips">
+          <view wx:for="{{enums.cats}}" wx:key="*this" class="chip {{form.cat===item?'on':''}}" data-field="cat" data-value="{{item}}" bindtap="choice">{{item}}</view>
+        </view>
+      </view>
+      <view class="formField">
+        <view class="label">难度</view>
+        <view class="chips">
+          <view wx:for="{{enums.levels}}" wx:key="*this" class="chip {{form.level===item?'on':''}}" data-field="level" data-value="{{item}}" bindtap="choice">{{item}}</view>
+        </view>
+      </view>
+      <view class="formField">
+        <view class="between">
+          <text class="bold">用料</text>
+          <template is="stepper" data="{{value:form.base,unit:' 人份'}}"/>
+        </view>
+        <view wx:for="{{form.ingredients}}" wx:key="index" class="row gap8 mt8">
+          <input class="input grow" placeholder="食材" value="{{item[0]}}" data-index="{{index}}" data-col="0" bindinput="ingredient"/>
+          <input class="input amount" placeholder="多少" value="{{item[1]}}" data-index="{{index}}" data-col="1" bindinput="ingredient"/>
+          <input class="input amount" placeholder="单位" value="{{item[2]}}" data-index="{{index}}" data-col="2" bindinput="ingredient"/>
+          <text class="remove" data-field="ingredients" data-index="{{index}}" bindtap="remove">×</text>
+        </view>
+        <view class="blue small bold mt8" bindtap="add" data-field="ingredients">＋ 加一样</view>
+        <view class="tiny muted mt6">数量写数字才能按人数换算，「适量」「少许」也可以。</view>
+      </view>
+      <view class="formField">
+        <view class="between">
+          <text class="bold">做法</text>
+          <template is="legend" data="{{legend}}"/>
+        </view>
+        <view wx:for="{{form.steps}}" wx:key="index" wx:for-index="idx" class="stepForm mt12" style="border-left:10rpx solid {{preview.steps[idx].color}}">
+          <view class="between">
+            <text class="bold small">第 {{idx+1}} 步</text>
+            <text class="tiny muted" data-field="steps" data-index="{{idx}}" bindtap="remove">删除</text>
+          </view>
+          <textarea class="textarea stepText mt4" maxlength="500" placeholder="这一步怎么做？" value="{{item.t}}" data-index="{{idx}}" data-field="t" bindinput="stepField"/>
+          <view class="between mt8">
+            <view class="chips">
+              <view wx:for="{{heats}}" wx:key="label" wx:for-item="fire" class="fire" style="background:{{item.heat===fire.label?fire.color:'#ECEFEA'}};color:{{item.heat===fire.label?(fire.label==='备菜'?'#1B1F1C':'white'):'#687069'}}" data-index="{{idx}}" data-field="heat" data-value="{{fire.label}}" bindtap="stepField">{{fire.label}}</view>
+            </view>
+            <view class="stepper stepTiming">
+              <view data-index="{{idx}}" data-delta="-1" bindtap="minute">−</view>
+              <text>{{item.min}}′</text>
+              <view data-index="{{idx}}" data-delta="1" bindtap="minute">+</view>
+            </view>
+          </view>
+          <input class="input mt8" placeholder="小诀窍（选填）" value="{{item.tip}}" data-index="{{idx}}" data-field="tip" bindinput="stepField"/>
+        </view>
+        <view class="blue small bold mt8" bindtap="add" data-field="steps">＋ 加一步</view>
+      </view>
+      <view class="formField">
+        <view class="label">一句话心得（选填）</view>
+        <input class="input" placeholder="比如：肉块切大一点" maxlength="300" data-field="note" value="{{form.note}}" bindinput="field"/>
+      </view>
+    </view>
+    <view wx:if="{{orig}}" class="orange center small mt16" bindtap="deleteRecipe">删除这道菜</view>
+  </view>
+  <view class="footer">
+    <view class="tiny muted grow">共 {{preview.mins}} 分钟 · {{written}} 步
+      <view>时长按步骤自动加起来</view>
+    </view>
+    <button class="btn" bindtap="saveRecipe">{{orig?'保存修改':'存进菜谱'}}</button>
+  </view>
+</view>
+<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,photoOptions}}"/>

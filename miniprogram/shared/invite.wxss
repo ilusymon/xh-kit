@@ -1,0 +1,14 @@
+.invitePreview {
+  max-width: 440rpx;
+  margin: 24rpx auto;
+  border: 2rpx solid #E1E5DF;
+  border-radius: 20rpx;
+  padding: 20rpx
+}
+
+.invitePreview image {
+  width: 100%;
+  height: 290rpx;
+  margin: 12rpx 0;
+  border-radius: 12rpx
+}

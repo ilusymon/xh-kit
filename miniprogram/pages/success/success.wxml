@@ -1,0 +1,23 @@
+<import src="../../templates/ui.wxml"/>
+<template is="nav" data="{{nav,back:true}}"/>
+<view wx:if="{{arr}}" class="withFoot center">
+  <view class="circleOK" style="margin-top:40rpx">✓</view>
+  <view class="heading mt16">安排好了</view>
+  <view class="muted mt8">{{arr.day}} · {{arr.mealType}} · {{arr.count}} 道 · 共 {{arr.total}} 分钟</view>
+  <view class="panel margin" style="margin-top:40rpx">
+    <scroll-view scroll-x class="horizontal">
+      <view class="strip">
+        <view wx:for="{{arr.rows}}" wx:key="id" style="width:144rpx" data-page="recipe" data-id="{{item.id}}" bindtap="go">
+          <template is="pic" data="{{r:item,size:144,radius:32}}"/>
+          <view class="ell tiny mt6">{{item.name}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+  <view class="link mt16" data-page="menu" data-id="{{arr.id}}" bindtap="go">看这份清单 ›</view>
+  <view class="footer">
+    <button class="btn ghost" bindtap="list">查看所有安排</button>
+    <button class="btn" data-page="recipes" bindtap="go">继续安排</button>
+  </view>
+</view>
+<template wx:else is="empty" data="{{title:'没找到这份安排'}}"/>

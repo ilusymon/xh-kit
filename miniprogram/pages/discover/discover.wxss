@@ -1,0 +1,101 @@
+.discoverHead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #F3F5F2
+}
+
+.browseTabs, .channels {
+  gap: 36rpx
+}
+
+.browseTab {
+  position: relative;
+  color: #687069;
+  font-size: 32rpx;
+  white-space: nowrap
+}
+
+.browseTab.current {
+  font-weight: 800;
+  color: #1B1F1C;
+  font-size: 36rpx
+}
+
+.current:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6rpx;
+  width: 36rpx;
+  height: 6rpx;
+  margin-left: -18rpx;
+  background: #C9430E;
+  border-radius: 4rpx
+}
+
+.searchIcon {
+  margin-left: auto;
+  width: 54rpx;
+  height: 54rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx
+}
+
+.glass {
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid #1B1F1C;
+  border-radius: 50%;
+  position: relative
+}
+
+.glass:after {
+  content: "";
+  position: absolute;
+  width: 13rpx;
+  height: 3rpx;
+  background: #1B1F1C;
+  right: -10rpx;
+  bottom: -5rpx;
+  transform: rotate(45deg)
+}
+
+.channels {
+  padding: 14rpx 32rpx 26rpx;
+  font-size: 28rpx
+}
+
+.channelSearch {
+  padding-bottom: 20rpx
+}
+
+.follows {
+  padding: 4rpx 32rpx 24rpx;
+  gap: 28rpx
+}
+
+.follows .avatar {
+  margin: auto
+}
+
+.discoverBody {
+  padding-bottom: 150rpx
+}
+
+.publishFab {
+  z-index: 4;
+  position: fixed;
+  bottom: 32rpx;
+  right: 32rpx;
+  border-radius: 46rpx;
+  padding: 0 34rpx;
+  background: #C9430E;
+  color: white;
+  font-weight: 800;
+  height: 92rpx;
+  line-height: 92rpx;
+  box-shadow: 0 12rpx 32rpx #C9430E48
+}

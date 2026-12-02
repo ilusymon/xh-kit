@@ -1,0 +1,39 @@
+.dishTab {
+  width: 140rpx;
+  padding: 8rpx;
+  text-align: center;
+  color: #687069;
+  border: 2rpx solid transparent;
+  border-radius: 38rpx
+}
+
+.dishTab.chosen {
+  color: #1B1F1C;
+  font-weight: 800
+}
+
+.dishTab.chosen .pic {
+  outline: 5rpx solid #C9430E;
+  outline-offset: 3rpx
+}
+
+.card .sectionName {
+  font-size: 44rpx
+}
+
+.card .number {
+  font-size: 52rpx
+}
+
+.shareMock {
+  margin: 20rpx auto;
+  width: 440rpx;
+  border: 2rpx solid #E1E5DF;
+  border-radius: 22rpx;
+  padding: 20rpx
+}
+
+.shareMock .previewCard {
+  padding: 20rpx;
+  margin: 12rpx 0
+}

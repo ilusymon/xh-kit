@@ -1,0 +1,98 @@
+.photoStrip {
+  gap: 16rpx;
+  padding: 0 32rpx
+}
+
+.photoTile {
+  width: 152rpx;
+  height: 192rpx;
+  position: relative;
+  border-radius: 20rpx;
+  overflow: hidden
+}
+
+.photoTile image {
+  width: 100%;
+  height: 100%
+}
+
+.photoTile.selected:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 6rpx solid #C9430E;
+  border-radius: 20rpx
+}
+
+.photoTile text {
+  position: absolute;
+  right: 8rpx;
+  bottom: 8rpx;
+  background: #C9430E;
+  border-radius: 50%;
+  width: 36rpx;
+  height: 36rpx;
+  text-align: center;
+  color: white;
+  font-size: 24rpx
+}
+
+.device {
+  display: flex;
+  background: #ECEFEA;
+  color: #687069;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 42rpx
+}
+
+.titleBox {
+  background: white;
+  border-radius: 20rpx;
+  border: 2rpx solid #E1E5DF;
+  padding: 20rpx
+}
+
+.titleBox input {
+  font-size: 32rpx;
+  font-weight: 700
+}
+
+.textarea {
+  height: 208rpx
+}
+
+.publishPanel {
+  background: white;
+  border-radius: 36rpx;
+  padding: 8rpx 28rpx;
+  margin-top: 28rpx
+}
+
+.publishPanel .titleBox {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2rpx solid #E1E5DF;
+  padding: 24rpx 0
+}
+
+.publishPanel .titleBox input {
+  border: 0;
+  height: 84rpx;
+  font-size: 34rpx
+}
+
+.publishPanel .textarea {
+  border: 0;
+  padding: 24rpx 0
+}
+
+.recipeStrip {
+  gap: 16rpx
+}
+
+.divider {
+  border-top: 2rpx solid #E1E5DF;
+  padding: 24rpx 0 8rpx
+}

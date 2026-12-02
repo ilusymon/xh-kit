@@ -1,0 +1,32 @@
+<import src="../../templates/ui.wxml"/>
+<template is="nav" data="{{nav,back:true,title:'安排列表',action:'+ 新安排',target:'recipes'}}"/>
+<view wx:if="{{groups.length}}" class="margin withFoot timeline">
+  <view wx:for="{{groups}}" wx:key="date" class="dayGroup">
+    <view class="row" bindtap="select" data-date="{{item.date}}">
+      <view class="check dayCheck {{item.all?'checked':item.some?'soft':''}}">{{item.all?'✓':''}}</view>
+      <text class="sectionName">{{item.label}}</text>
+      <text class="tiny muted">{{item.dateText}} · {{item.meals.length}} 餐</text>
+    </view>
+    <view class="panel list dayMeals">
+      <view wx:for="{{item.meals}}" wx:key="id" wx:for-item="meal" class="row line">
+        <view class="check {{meal.on?'checked':''}}" data-id="{{meal.id}}" bindtap="select">{{meal.on?'✓':''}}</view>
+        <view class="grow" bindtap="go" data-page="menu" data-id="{{meal.id}}">
+          <view class="bold">{{meal.mealType}}
+            <text class="tiny muted"> · {{meal.total}} 分钟</text>
+          </view>
+          <view class="ell tiny muted mt4">{{meal.names}}</view>
+        </view>
+        <text class="tiny {{meal.completed?'blue':'muted'}}" bindtap="go" data-page="menu" data-id="{{meal.id}}">{{meal.completed?'已完成':'待完成'}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+<view wx:else>
+  <template is="empty" data="{{title:'还没有安排',desc:'去菜谱挑几道，安排一餐'}}"/>
+  <view class="actions">
+    <button class="btn" data-page="recipes" bindtap="go">去菜谱点菜</button>
+  </view>
+</view>
+<view wx:if="{{selected.length}}" class="footer">
+  <button class="btn" bindtap="shop">查看采购清单 · {{selected.length}} 餐</button>
+</view>

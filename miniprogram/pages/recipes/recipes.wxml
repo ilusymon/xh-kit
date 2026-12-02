@@ -1,0 +1,65 @@
+<import src="../../templates/ui.wxml"/>
+<view class="catalogPage">
+  <template is="nav" data="{{nav,title:'家里的菜谱',sub:count+' 道'}}"/>
+  <view class="row pad searchbar">
+    <view class="search grow">
+      <input placeholder="搜菜名、食材或谁的拿手" value="{{q}}" bindinput="search"/>
+      <text wx:if="{{q}}" bindtap="clearSearch">×</text>
+    </view>
+    <button class="btn slim dark" data-page="edit" bindtap="go">＋ 录入</button>
+  </view>
+  <scroll-view wx:if="{{q}}" scroll-y class="results">
+    <view class="pad small muted mt12">「{{q}}」找到 {{hits.length}} 道</view>
+    <view class="pad">
+      <block wx:for="{{hits}}" wx:key="id">
+        <template is="recipeRow" data="{{r:item}}"/>
+      </block>
+    </view>
+    <block wx:if="{{!hits.length}}">
+      <template is="empty" data="{{title:'家里还没有这道菜',desc:'可以自己录一道，或者去「发现」看看别人家怎么做'}}"/>
+      <view class="actions">
+        <button class="btn ghost" data-page="edit" data-initial-name="{{q}}" bindtap="go">录入「{{q}}」</button>
+        <button class="btn" data-page="discover" bindtap="go">去发现</button>
+      </view>
+    </block>
+  </scroll-view>
+  <view wx:else class="catalogBody">
+    <view class="side">
+      <view wx:for="{{sections}}" wx:key="cat" class="sideItem {{index===active?'active':''}}" data-index="{{index}}" bindtap="jump">
+        <text>{{item.cat}}</text>
+        <text class="tiny muted">{{item.list.length}} 道</text>
+        <text wx:if="{{item.selected}}" class="pill">{{item.selected}}</text>
+      </view>
+    </view>
+    <scroll-view scroll-y id="catalog" class="catalogScroll" scroll-into-view="{{anchor}}" bindscroll="scroll">
+      <view wx:for="{{sections}}" wx:key="cat" id="cat{{index}}" class="secGroup">
+        <view class="between groupHead">
+          <text class="sectionName">{{item.cat}}</text>
+          <text class="tiny muted">平均 {{item.avg}} 分钟</text>
+        </view>
+        <view class="groupRows">
+          <block wx:for="{{item.list}}" wx:key="id" wx:for-item="dish">
+            <template is="recipeRow" data="{{r:dish}}"/>
+          </block>
+        </view>
+      </view>
+      <view class="pad tiny muted mt12" style="min-height:65vh">没有更多了 · 
+        <text class="blue" data-page="edit" bindtap="go">录一道新菜</text>
+      </view>
+    </scroll-view>
+  </view>
+  <view wx:if="{{sum.count}}" class="catalogFoot">
+    <view class="row cartBar">
+      <view class="cartPics">
+        <block wx:for="{{thumbs}}" wx:key="id">
+          <template is="pic" data="{{r:item,size:64,radius:32}}"/>
+        </block>
+      </view>
+      <view class="grow">
+        <text class="bold">{{mealType}} {{sum.count}} 道</text>
+        <view class="tiny muted">共 {{sum.total}} 分钟</view>
+      </view>
+      <button class="btn" bindtap="arrange">去安排</button>
+    </view>
+  </view>
+</view>

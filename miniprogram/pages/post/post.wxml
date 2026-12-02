@@ -1,0 +1,73 @@
+<import src="../../templates/ui.wxml"/>
+<view wx:if="{{post}}" class="postDetail withFoot">
+  <view class="nav" style="padding-top:{{nav.top}}px;padding-right:{{nav.right}}px;background:white">
+    <view class="navline" style="height:{{nav.height}}px">
+      <view class="back" bindtap="back">
+        <view class="chevron"/>
+      </view>
+      <template is="avatar" data="{{user:post.user,size:60}}"/>
+      <text class="author ell">{{post.author===me?'我':post.author}}</text>
+      <view wx:if="{{post.author!==me}}" class="follow {{following?'followed':''}}" bindtap="follow">{{following?'已关注':'关注'}}</view>
+    </view>
+  </view>
+  <image class="postHero" style="height:{{post.heroHeight}}rpx" src="{{post.pic}}" mode="aspectFill"/>
+  <view class="story">
+    <view class="storyTitle">{{post.title}}</view>
+    <view class="prose">{{post.body}}</view>
+    <view class="wrap mt8">
+      <text class="tag" wx:for="{{post.tags}}" wx:key="*this">#{{item}}</text>
+    </view>
+    <view class="tiny muted mt8">{{post.dateText}} · {{post.dist!=null?post.dist+' km':'上海'}}</view>
+    <view wx:if="{{post.recipe}}" class="recipeAttach mt16">
+      <view class="row">
+        <template is="pic" data="{{r:post.recipe,size:104,radius:52}}"/>
+        <view class="grow">
+          <view class="between bold">
+            <text class="ell">{{post.recipe.name}}</text>
+            <text>{{post.recipe.mins}}
+              <text class="tiny muted"> 分</text>
+            </text>
+          </view>
+          <view class="mt6">
+            <template is="heat" data="{{r:post.recipe,h:12}}"/>
+          </view>
+          <view class="tiny muted ell mt4">{{post.recipe.ingredientText}}</view>
+        </view>
+      </view>
+      <view class="row mt12">
+        <button wx:if="{{post.familyRecipeId}}" class="btn slim ghost grow" data-page="recipe" data-id="{{post.recipe.id}}" bindtap="go">这是我家菜谱里的 · 去看看</button>
+        <block wx:elif="{{post.savedAs}}">
+          <button class="btn slim ghost grow" data-page="recipe" data-id="{{post.savedAs}}" bindtap="go">✓ 已存进我家</button>
+          <button class="btn slim grow {{post.recipe.selected?'soft':''}}" data-id="{{post.savedAs}}" bindtap="toggleDish">{{post.recipe.selected?'已在今晚 · 移出':'加入今晚'}}</button>
+        </block>
+        <button wx:else class="btn slim grow" bindtap="save">存进我家菜谱</button>
+      </view>
+    </view>
+    <view class="small muted" style="margin-top:44rpx">共 {{post.comments.length}} 条评论</view>
+    <view wx:for="{{post.comments}}" wx:key="index" class="row line commentRow">
+      <template is="avatar" data="{{user:item.user,size:60}}"/>
+      <view class="grow">
+        <view class="small muted">{{item.who===me?'我':item.who}}{{item.who===post.author?' · 作者':''}}</view>
+        <view class="mt4">{{item.text}}</view>
+        <view class="tiny muted mt4">{{item.day}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!post.comments.length}}" class="small muted mt12">还没人说话，来抢个沙发</view>
+  </view>
+  <view class="footer commentBar">
+    <input class="input grow" type="text" placeholder="说点什么…" value="{{comment}}" focus="{{focused}}" bindblur="blurComment" bindinput="typeComment" confirm-type="send" bindconfirm="send"/>
+    <button wx:if="{{canSend}}" class="btn slim" style="flex:none" bindtap="send">发送</button>
+    <block wx:else>
+      <view data-id="{{post.id}}" bindtap="like" class="metric {{post.liked?'orange':''}}">
+        <image src="/images/heart{{post.liked?'-on':''}}.svg"/>{{post.likes}}</view>
+      <view bindtap="collect" class="metric {{post.collected?'orange':''}}">
+        <image src="/images/star{{post.collected?'-on':''}}.svg"/>{{post.collects}}</view>
+      <view bindtap="focusComment" class="metric">
+        <image src="/images/comment.svg"/>{{post.comments.length}}</view>
+    </block>
+  </view>
+</view>
+<block wx:else>
+  <template is="nav" data="{{nav,back:true,title:'笔记'}}"/>
+  <template is="empty" data="{{title:'笔记不见了'}}"/>
+</block>

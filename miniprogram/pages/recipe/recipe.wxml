@@ -1,0 +1,64 @@
+<import src="../../templates/ui.wxml"/>
+<view class="statusShade" style="height:{{nav.top + 20}}px"/>
+<view wx:if="{{r}}" class="withFoot">
+  <view class="hero">
+    <image wx:if="{{r.pic}}" src="{{r.pic}}" mode="aspectFill"/>
+    <view wx:else class="heroInitial">{{r.initial}}</view>
+    <template is="nav" data="{{nav,back:true,overlay:true}}"/>
+  </view>
+  <view class="pad20">
+    <view class="between">
+      <view class="grow">
+        <view class="title">{{r.name}}</view>
+        <view class="minirow tiny muted mt4">
+          <template is="avatar" data="{{user:r.author,size:36}}"/>{{r.source==='discover'?r.from+' 的做法 · 从发现存进来':r.who+'的做法'}} · {{r.made?'做过 '+r.made+' 次 · 上次 '+r.lastText:'还没做过'}}</view>
+      </view>
+      <view>
+        <text class="number">{{r.mins}}</text>
+        <text class="small muted"> 分钟</text>
+      </view>
+    </view>
+    <view class="mt12">
+      <template is="heat" data="{{r,h:28}}"/>
+    </view>
+    <view class="between mt8">
+      <template is="legend" data="{{legend}}"/>
+      <text class="tiny muted">{{r.cat}} · {{r.level}}</text>
+    </view>
+    <view wx:if="{{r.note}}" class="note mt12" style="border-color:{{r.author.color}}">{{r.note}}</view>
+    <view wx:if="{{post}}" class="blue small mt8" data-page="post" data-id="{{post.id}}" bindtap="go">来自笔记「{{post.title}}」 ›</view>
+    <view class="card mt16">
+      <view class="between">
+        <text class="bold">用料</text>
+        <template is="stepper" data="{{value:people,unit:' 人份'}}"/>
+      </view>
+      <view class="materials mt6">
+        <view class="between" wx:for="{{r.materials}}" wx:key="index">
+          <text>{{item.name}}</text>
+          <text class="bold">{{item.amount}} {{item.unit}}</text>
+        </view>
+      </view>
+      <view wx:if="{{people!==r.base}}" class="tiny muted mt8">原菜谱是 {{r.base}} 人份，已按 {{people}} 人份换算；「适量」「少许」不换算。</view>
+    </view>
+  </view>
+  <view class="pad mt16">
+    <view class="bold mt8">怎么做 · {{r.steps.length}} 步</view>
+    <template is="steps" data="{{r}}"/>
+  </view>
+  <view wx:if="{{historical}}" class="footer">
+    <view class="small muted grow">这是一份已完成的餐次记录</view>
+    <button class="btn ghost" bindtap="back">回清单</button>
+  </view>
+  <view wx:else class="footer">
+    <view class="tool" bindtap="favorite">
+      <image src="/images/star{{r.fav?'-on':''}}.svg"/>{{r.fav?'已收藏':'收藏'}}</view>
+    <view class="tool" bindtap="go" data-page="edit" data-id="{{r.id}}">
+      <image src="/images/edit.svg"/>编辑</view>
+    <button class="btn {{r.selected?'soft':''}}" data-id="{{r.id}}" bindtap="toggleDish">{{r.selected?'✓ 已在今晚 · 点一下移出':'加入今晚 · '+r.mins+' 分钟'}}</button>
+  </view>
+</view>
+<block wx:else>
+  <template is="nav" data="{{nav,back:true,title:'菜谱详情'}}"/>
+  <template is="empty" data="{{title:'这道菜已经删掉了',desc:'回到菜谱看看别的'}}"/>
+  <button class="btn margin" data-page="recipes" bindtap="go">回菜谱</button>
+</block>

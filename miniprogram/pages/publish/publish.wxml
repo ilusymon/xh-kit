@@ -1,0 +1,41 @@
+<import src="../../templates/ui.wxml"/>
+<template is="nav" data="{{nav,back:true,title:'晒一晒'}}"/>
+<view class="withFoot">
+  <view class="pad mt8 small muted">{{fromOrder?'今晚做的菜排在前面':'选一张照片'}}（可拍照或从相册选）</view>
+  <scroll-view scroll-x class="mt8 horizontal">
+    <view class="strip photoStrip">
+      <view wx:for="{{choices}}" wx:key="key" class="photoTile {{img===item.key?'selected':''}}" bindtap="photo" data-key="{{item.key}}">
+        <image src="{{item.pic}}" mode="aspectFill"/>
+        <text wx:if="{{img===item.key}}">✓</text>
+      </view>
+      <view class="photoTile device" bindtap="devicePhoto">＋
+        <view class="tiny">拍照 / 相册</view>
+      </view>
+    </view>
+  </scroll-view>
+  <view class="margin publishPanel">
+    <view class="between titleBox">
+      <input class="grow" maxlength="20" value="{{title}}" placeholder="填写标题，会有更多人看到" data-field="title" bindinput="type"/>
+      <text class="tiny muted">{{title.length}}/20</text>
+    </view>
+    <textarea class="textarea mt8" maxlength="-1" placeholder="说说怎么做的、有什么窍门" value="{{body}}" data-field="body" bindinput="type"/>
+    <view class="between mt16">
+      <text class="small muted">附上菜谱</text>
+      <text class="tiny muted">别人能一键存走</text>
+    </view>
+    <scroll-view scroll-x class="horizontal mt8">
+      <view class="strip recipeStrip">
+        <view class="chip {{!rid?'on':''}}" bindtap="attach">不附</view>
+        <view wx:for="{{recipes}}" wx:key="id" class="chip {{rid===item.id?'on':''}}" data-id="{{item.id}}" bindtap="attach">{{item.name}}</view>
+      </view>
+    </scroll-view>
+    <view class="small bold divider mt16">频道</view>
+    <view class="chips mt8">
+      <view wx:for="{{channels}}" wx:key="name" class="chip {{item.on?'on':''}}" data-name="{{item.name}}" bindtap="tag">#{{item.name}}</view>
+    </view>
+    <view class="small muted divider mt16">以「{{me}} · 林家」的身份发布</view>
+  </view>
+  <view class="footer">
+    <button class="btn" bindtap="publish">发布笔记</button>
+  </view>
+</view>

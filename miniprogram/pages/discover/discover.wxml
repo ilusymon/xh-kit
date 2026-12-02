@@ -1,0 +1,33 @@
+<import src="../../templates/ui.wxml"/>
+<view class="discoverHead">
+  <view class="nav" style="padding-top:{{nav.top}}px;padding-right:{{nav.right}}px">
+    <view class="row browseTabs" style="height:{{nav.height}}px">
+      <text wx:for="{{tabs}}" wx:key="*this" class="browseTab {{tab===item?'current':''}}" data-field="tab" data-value="{{item}}" bindtap="choose">{{item}}</text>
+      <view class="searchIcon" bindtap="toggleSearch">
+        <text wx:if="{{searching}}">×</text>
+        <view wx:else class="glass"/>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{searching}}" class="pad channelSearch">
+    <input class="input" focus value="{{queryText}}" placeholder="搜笔记、菜名、作者" bindinput="search"/>
+  </view>
+  <scroll-view wx:else scroll-x class="horizontal">
+    <view class="strip channels">
+      <text wx:for="{{enums.channels}}" wx:key="*this" class="{{channel===item?'bold':'muted'}}" data-field="channel" data-value="{{item}}" bindtap="choose">{{item}}</text>
+    </view>
+  </scroll-view>
+</view>
+<view class="discoverBody">
+  <scroll-view wx:if="{{tab==='关注'&&following.length}}" scroll-x class="horizontal">
+    <view class="strip follows">
+      <view wx:for="{{following}}" wx:key="name" class="center tiny muted">
+        <template is="avatar" data="{{user:item,size:88}}"/>
+        <view class="mt4">{{item.name}}</view>
+      </view>
+    </view>
+  </scroll-view>
+  <template wx:if="{{count}}" is="waterfall" data="{{columns,me}}"/>
+  <template wx:else is="empty" data="{{title:tab==='关注'?'关注的人还没发这类笔记':'没找到相关笔记',desc:'换个频道看看，或者自己晒一晒'}}"/>
+</view>
+<button class="publishFab" bindtap="go" data-page="publish">＋ 晒一晒</button>

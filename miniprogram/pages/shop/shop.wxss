@@ -1,0 +1,53 @@
+.miniPics {
+  display: flex;
+  padding-left: 16rpx
+}
+
+.miniPics .pic {
+  border: 4rpx solid #F3F5F2;
+  margin-left: -16rpx
+}
+
+.stepper view {
+  width: 52rpx;
+  height: 52rpx
+}
+
+.sharePreview {
+  width: 472rpx;
+  border: 2rpx solid #E1E5DF;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  margin: 24rpx auto
+}
+
+.sharePreview .previewCard {
+  margin: 12rpx 0;
+  padding: 20rpx
+}
+
+.ribbon {
+  height: 8rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(90deg, #EE5A1F 27%, #E9A419 27%, #E9A419 52%, #3A78E8 52%, #3A78E8 74%, #EE5A1F 74%);
+  margin: 12rpx 0
+}
+
+.buyMeta {
+  min-height: 48rpx
+}
+
+.buyMeta .blue {
+  display: flex;
+  align-items: center;
+  padding: 0 16rpx;
+  height: 48rpx;
+  border-radius: 24rpx;
+  background: #ECEFEA;
+  color: #687069;
+  flex-shrink: 0
+}
+
+.row.line {
+  padding: 24rpx 0
+}

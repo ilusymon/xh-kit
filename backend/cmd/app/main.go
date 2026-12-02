@@ -1,0 +1,84 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
+	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
+	"xh_kit/backend/internal/database"
+	"xh_kit/backend/internal/httpapi"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	cmd := &cobra.Command{Use: "app", Args: cobra.NoArgs, RunE: run, SilenceUsage: true, SilenceErrors: true}
+	cmd.Flags().String("addr", ":8080", "HTTP listen address")
+	if err := cmd.ExecuteContext(ctx); err != nil {
+		logrus.Fatal(err)
+	}
+}
+
+func run(cmd *cobra.Command, _ []string) error {
+	cfg := viper.New()
+	cfg.SetEnvPrefix("XH")
+	cfg.AutomaticEnv()
+	cfg.SetConfigName("config")
+	cfg.AddConfigPath("configs")
+	cfg.SetDefault("addr", ":8080")
+	if err := cfg.BindPFlag("addr", cmd.Flags().Lookup("addr")); err != nil {
+		return err
+	}
+	if err := cfg.ReadInConfig(); err != nil {
+		var missing viper.ConfigFileNotFoundError
+		if !errors.As(err, &missing) {
+			return err
+		}
+	}
+	if cfg.GetString("env") == "production" {
+		logrus.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
+	}
+	gin.SetMode(gin.ReleaseMode)
+	var db httpapi.Pinger
+	if dsn := cfg.GetString("mysql_dsn"); dsn != "" {
+		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
+		store, err := database.Open(ctx, dsn)
+		cancel()
+		if err != nil {
+			return err
+		}
+		defer store.SQL.Close()
+		db = store.SQL
+	}
+	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: httpapi.Router(db), ReadHeaderTimeout: 5 * time.Second}
+	done := make(chan error, 1)
+	listener, err := net.Listen("tcp", srv.Addr)
+	if err != nil {
+		return err
+	}
+	logrus.WithField("addr", listener.Addr().String()).Info("HTTP server listening")
+	go func() { done <- srv.Serve(listener) }()
+	select {
+	case err := <-done:
+		return err
+	case <-cmd.Context().Done():
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(ctx); err != nil {
+			return err
+		}
+		if err := <-done; !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return nil
+	}
+}

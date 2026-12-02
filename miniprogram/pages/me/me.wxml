@@ -1,0 +1,67 @@
+<import src="../../templates/ui.wxml"/>
+<import src="../../templates/invite.wxml"/>
+<template is="nav" data="{{nav,title:'我的'}}"/>
+<view class="bottom">
+  <view class="pad20 row mt4">
+    <template is="avatar" data="{{user,size:120}}"/>
+    <view>
+      <view style="font-size:44rpx" class="bold">{{me}}</view>
+      <view class="small muted mt4">林家 · {{members.length}} 口人</view>
+    </view>
+  </view>
+  <view class="stats card margin mt16">
+    <view wx:for="{{stats}}" wx:key="label" class="center grow" data-page="{{item.page}}" data-tab="{{item.tab}}" bindtap="stat">
+      <view class="statNumber">{{item.value}}</view>
+      <view class="tiny muted mt4">{{item.label}}</view>
+    </view>
+  </view>
+  <view class="section between">
+    <text class="sectionName">家里做得最多</text>
+    <text class="small muted">按做过次数</text>
+  </view>
+  <view class="panel margin ranks">
+    <view wx:for="{{top}}" wx:key="id" class="row rank" bindtap="go" data-page="recipe" data-id="{{item.id}}">
+      <text class="rankLabel ell">{{item.name}}</text>
+      <view class="rankTrack grow">
+        <view style="width:{{item.width}}%;background:{{item.color}}"/>
+      </view>
+      <text class="rankCount">{{item.made}}</text>
+    </view>
+    <view class="tiny muted mt4">颜色是谁的拿手菜</view>
+  </view>
+  <view class="section between" data-page="family" bindtap="go">
+    <text class="sectionName">家里人</text>
+    <text class="small link">管理 ›</text>
+  </view>
+  <view class="panel margin row household" data-page="family" bindtap="go">
+    <view wx:for="{{members}}" wx:key="name" class="center">
+      <template is="avatar" data="{{user:item.user,size:88}}"/>
+      <view class="small bold mt6">{{item.name===me?'我':item.name}}</view>
+      <view class="tiny muted mt4">拿手 {{item.count}} 道</view>
+    </view>
+  </view>
+  <view class="panel list margin mt12">
+    <view wx:for="{{links}}" wx:key="key" class="between line" data-key="{{item.key}}" bindtap="action">
+      <view>
+        <view class="bold">{{item.label}}</view>
+        <view wx:if="{{item.sub}}" class="small muted mt4">{{item.sub}}</view>
+      </view>
+      <text class="muted">›</text>
+    </view>
+  </view>
+</view>
+<template is="inviteSheet" data="{{sheet}}"/>
+<view wx:if="{{sheet==='pantry'}}" class="mask" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="grip"/>
+    <view class="sectionName">厨房常备 · {{pantry.length}} 样</view>
+    <view class="small muted mt8">这些家里一直有，买菜清单里不算。哪样用完了点一下拿掉，下次就会进清单。</view>
+    <view class="chips mt12">
+      <view wx:for="{{pantry}}" wx:key="*this" class="chip on" bindtap="removePantry" data-name="{{item}}">{{item}} ×</view>
+    </view>
+    <view class="row mt12">
+      <input class="input grow" placeholder="再加一样，比如 花椒" value="{{pantryName}}" bindinput="inputPantry" bindconfirm="addPantry"/>
+      <button class="btn slim dark" bindtap="addPantry">加上</button>
+    </view>
+  </view>
+</view>

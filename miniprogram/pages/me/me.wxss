@@ -1,0 +1,50 @@
+@import "../../shared/invite.wxss";
+.stats {
+  display: flex;
+  padding: 28rpx 8rpx
+}
+
+.statNumber {
+  font-weight: 800;
+  font-size: 40rpx
+}
+
+.ranks {
+  padding: 12rpx 28rpx 22rpx
+}
+
+.rank {
+  padding: 16rpx 0;
+  font-size: 28rpx
+}
+
+.rankLabel {
+  width: 160rpx
+}
+
+.rankTrack {
+  height: 20rpx;
+  border-radius: 10rpx;
+  background: #ECEFEA;
+  overflow: hidden
+}
+
+.rankTrack view {
+  height: 100%;
+  border-radius: 10rpx
+}
+
+.rankCount {
+  width: 68rpx;
+  text-align: right;
+  font-weight: 800
+}
+
+.household {
+  justify-content: space-around;
+  gap: 8rpx
+}
+
+.household .avatar {
+  margin: auto
+}

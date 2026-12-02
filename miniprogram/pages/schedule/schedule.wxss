@@ -1,0 +1,36 @@
+.timeline {
+  position: relative;
+  margin-top: 18rpx
+}
+
+.timeline:before {
+  content: "";
+  position: absolute;
+  left: 30rpx;
+  top: 12rpx;
+  bottom: 145rpx;
+  width: 4rpx;
+  background: #E1E5DF
+}
+
+.dayGroup {
+  position: relative;
+  margin-bottom: 36rpx
+}
+
+.dayCheck {
+  width: 32rpx;
+  height: 32rpx;
+  margin-left: 16rpx;
+  background: white;
+  font-size: 18rpx
+}
+
+.dayCheck.soft {
+  background: #FDE9E0
+}
+
+.dayMeals {
+  margin-left: 64rpx;
+  margin-top: 12rpx
+}

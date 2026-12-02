@@ -1,0 +1,59 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/recipes/recipes",
+    "pages/discover/discover",
+    "pages/me/me",
+    "pages/recipe/recipe",
+    "pages/edit/edit",
+    "pages/confirm/confirm",
+    "pages/success/success",
+    "pages/schedule/schedule",
+    "pages/menu/menu",
+    "pages/shop/shop",
+    "pages/post/post",
+    "pages/publish/publish",
+    "pages/family/family",
+    "pages/favs/favs"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#F3F5F2",
+    "backgroundColor": "#F3F5F2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A918B",
+    "selectedColor": "#C9430E",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "开饭",
+        "iconPath": "images/tab/fire.png",
+        "selectedIconPath": "images/tab/fire-on.png"
+      },
+      {
+        "pagePath": "pages/recipes/recipes",
+        "text": "菜谱",
+        "iconPath": "images/tab/list.png",
+        "selectedIconPath": "images/tab/list-on.png"
+      },
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现",
+        "iconPath": "images/tab/discover.png",
+        "selectedIconPath": "images/tab/discover-on.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "images/tab/me.png",
+        "selectedIconPath": "images/tab/me-on.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}
