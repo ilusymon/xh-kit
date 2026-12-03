@@ -112,10 +112,10 @@ echo "$next" > "$counter.tmp"
 mv -- "$counter.tmp" "$counter"
 
 # 将构建上下文和本次镜像显式传给 Compose。
-XH_BUILD_CONTEXT="$source_backend" docker compose --project-directory "$deployment_dir" --env-file "$env_file" \
-    -f "$compose_file" -f - up -d --no-build --pull never --wait kit-api <<EOF
+XH_BUILD_CONTEXT="$source_backend" XH_ENV_FILE="$env_file" docker compose --project-directory "$deployment_dir" --env-file "$env_file" \
+    -f "$compose_file" -f - up -d --no-build --pull never --wait kit <<EOF
 services:
-  kit-api:
+  kit:
     image: "$image"
 EOF
 echo "部署完成：$image"

@@ -1,27 +1,14 @@
 name: xh-kit
 services:
-  kit-api:
+  kit:
+    container_name: kit-api
     build:
       context: ${XH_BUILD_CONTEXT:-../..}
       dockerfile: deployments/production/Dockerfile
     image: xh-kit-api:latest
     restart: unless-stopped
-    environment:
-      - XH_ADDR=:8080
-      - XH_ENV=${XH_ENV:-production}
-      - XH_MYSQL_DSN
-      - REDIS_ADDR
-      - REDIS_PASSWORD
-      - REDIS_DB
-      - WECHAT_APP_ID
-      - WECHAT_APP_SECRET
-      - IMAGE_STORAGE_PROVIDER
-      - XH_IMAGE_RETENTION
-      - QINIU_REGION
-      - QINIU_S3_BUCKET
-      - QINIU_PUBLIC_BASE_URL
-      - QINIU_ACCESS_KEY
-      - QINIU_SECRET_KEY
+    env_file:
+      - ${XH_ENV_FILE:-.env}
     ports:
       - "${KIT_PORT:-8080}:8080"
     healthcheck:
