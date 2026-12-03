@@ -1,5 +1,10 @@
 <view class="pad20">
   <view wx:if="{{invitation}}" class="sectionName">{{invitation.inviter_name}}邀请你加入「{{invitation.household_name}}」</view>
   <view wx:else class="small muted">{{error || '正在读取邀请…'}}</view>
-  <button wx:if="{{error}}" bindtap="load">重新读取</button>
+  <block wx:if="{{invitation}}">
+    <input class="input mt12" placeholder="家人怎么称呼你" maxlength="128" value="{{displayName}}" bindinput="inputName"/>
+    <button class="btn mt12" bindtap="join" loading="{{joining}}" disabled="{{joining || !displayName}}">确认加入家庭</button>
+    <view wx:if="{{error}}" class="small muted">{{error}}</view>
+  </block>
+  <button wx:if="{{error && !invitation}}" bindtap="load">重新读取</button>
 </view>

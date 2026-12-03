@@ -3,9 +3,13 @@ package api
 import "github.com/gin-gonic/gin"
 
 func selectHousehold(_ *gin.Context, s householdScope) (int, any, error) {
+	err := saveSelection(s)
+	return 200, gin.H{"id": s.id}, err
+}
+func saveSelection(s householdScope) error {
 	_, err := s.tx.ExecContext(s.ctx, `INSERT INTO household_selection(user_id,household_id) VALUES(?,?)
  ON DUPLICATE KEY UPDATE household_id=?`, s.user, s.id, s.id)
-	return 200, gin.H{"id": s.id}, err
+	return err
 }
 
 func (b Business) listHouseholds(c *gin.Context) {
