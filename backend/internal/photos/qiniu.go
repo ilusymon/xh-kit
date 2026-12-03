@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/qiniu/go-sdk/v7/client"
 	"github.com/qiniu/go-sdk/v7/storagev2/credentials"
 	httpclient "github.com/qiniu/go-sdk/v7/storagev2/http_client"
 	"github.com/qiniu/go-sdk/v7/storagev2/objects"
@@ -66,4 +67,13 @@ func (b *Bucket) Stat(ctx context.Context, key string) (string, int64, error) {
 		return "", 0, err
 	}
 	return obj.MimeType, obj.Size, nil
+}
+
+func (b *Bucket) Delete(ctx context.Context, key string) error {
+	err := b.objects.Object(key).Delete().Call(ctx)
+	var info *client.ErrorInfo
+	if errors.As(err, &info) && info.Code == 612 {
+		return nil
+	}
+	return err
 }

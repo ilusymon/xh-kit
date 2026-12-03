@@ -88,13 +88,14 @@ func (b Business) login(c *gin.Context) {
 		return
 	}
 	defer tx.Rollback()
-	res, err := tx.ExecContext(ctx, `INSERT INTO app_user(wx_appid,wx_openid,nickname) VALUES(?,?,'家庭成员')
- ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)`, b.AppID, wx.OpenID)
+	_, err = tx.ExecContext(ctx, `INSERT INTO app_user(wx_appid,wx_openid,nickname) VALUES(?,?,'家庭成员')
+ ON DUPLICATE KEY UPDATE id=id`, b.AppID, wx.OpenID)
 	if err != nil {
 		Fail(c, InternalError)
 		return
 	}
-	id, err := res.LastInsertId()
+	var id int64
+	err = tx.GetContext(ctx, &id, "SELECT id FROM app_user WHERE wx_appid=? AND wx_openid=?", b.AppID, wx.OpenID)
 	if err != nil {
 		Fail(c, InternalError)
 		return

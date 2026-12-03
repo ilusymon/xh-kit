@@ -145,11 +145,15 @@ func TestCreateHousehold(t *testing.T) {
 	// Force the member insert to fail after the household insert.
 	_, second := a.user()
 	marker, _ := token()
-	_, err := a.db.Exec("CREATE TRIGGER test_member_" + fmt.Sprintf("%x", digest(marker)[:5]) + " BEFORE INSERT ON household_member FOR EACH ROW BEGIN IF NEW.display_name='" + marker + "' THEN SIGNAL SQLSTATE '45000'; END IF; END")
+	// Restrict this failure to this test's connection, so parallel suites can write real members.
+	a.db.SetMaxOpenConns(1)
+	_, err := a.db.Exec(`CREATE TEMPORARY TABLE household_member (
+    household_id BIGINT, user_id BIGINT, left_at DATETIME(6), display_name VARCHAR(128) CHECK (display_name = '')
+  ) ENGINE=InnoDB`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer a.db.Exec("DROP TRIGGER test_member_" + fmt.Sprintf("%x", digest(marker)[:5]))
+
 	st, _ := a.call("POST", "/households", fmt.Sprintf(`{"name":"%s","display_name":"%s"}`, marker, marker), second)
 	var n int
 	if err := a.db.Get(&n, "SELECT COUNT(*) FROM household WHERE name=?", marker); err != nil || n != 0 || st != 500 {

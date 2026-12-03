@@ -77,7 +77,7 @@ func (b Business) completeImage(c *gin.Context) {
 	var size int64
 	var confirmed bool
 	err = tx.QueryRowContext(ctx, `SELECT object_key,read_url,mime_type,byte_size,confirmed_at IS NOT NULL FROM image_upload
- WHERE id=? AND user_id=? AND storage_bucket=? FOR UPDATE`, id, c.GetString("user_id"), b.Images.Name()).Scan(&key, &url, &mime, &size, &confirmed)
+ WHERE id=? AND user_id=? AND storage_bucket=? AND reclaiming_at IS NULL FOR UPDATE`, id, c.GetString("user_id"), b.Images.Name()).Scan(&key, &url, &mime, &size, &confirmed)
 	if errors.Is(err, sql.ErrNoRows) {
 		Fail(c, ResourceNotFound)
 		return

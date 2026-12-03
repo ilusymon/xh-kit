@@ -51,9 +51,11 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	gin.SetMode(gin.ReleaseMode)
 	business := api.Business{AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}
-	if bucket, err := photos.FromEnv(); err != nil {
+	bucket, err := photos.FromEnv()
+	if err != nil {
 		return err
-	} else if bucket != nil {
+	}
+	if bucket != nil {
 		business.Images = bucket
 	}
 	var db api.Pinger
@@ -68,11 +70,22 @@ func run(cmd *cobra.Command, _ []string) error {
 		db = store.SQL
 		business.DB = store.SQL
 	}
+	cfg.SetDefault("image_retention", "24h")
+	retention, err := time.ParseDuration(cfg.GetString("image_retention"))
+	if err != nil || retention <= 0 {
+		return errors.New("XH_IMAGE_RETENTION must be a positive duration")
+	}
 	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: business.Router(db), ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	listener, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
 		return err
+	}
+	if bucket != nil && business.DB != nil {
+		workerCtx, stopWorker := context.WithCancel(cmd.Context())
+		finished := make(chan struct{})
+		go func() { defer close(finished); photos.RunCollector(workerCtx, business.DB, bucket, retention) }()
+		defer func() { stopWorker(); <-finished }()
 	}
 	logrus.WithField("addr", listener.Addr().String()).Info("HTTP server listening")
 	go func() { done <- srv.Serve(listener) }()

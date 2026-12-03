@@ -10,7 +10,7 @@ Cobra 的 `--addr` 优先于环境变量 `XH_ADDR`，其次读取 `configs/confi
 
 在已有 xcook 服务的 Docker 主机上，从本目录运行 `docker compose up -d --build`。容器通过外部网络 `umifox-net` 访问 `mysql8:3306` 和 `redis:6379`。宿主机默认发布端口为 8080，可通过 `KIT_PORT` 覆盖。在 Docker 网络外直接运行 Go 时，需将 DSN 中的主机及端口改为可访问的 MySQL 地址。
 
-微信沿用 xcook 的 `WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。七牛使用 `QINIU_*` 配置区域、空间、访问域名和密钥。Redis 使用 `REDIS_ADDR`、`REDIS_PASSWORD` 和 `REDIS_DB`。这些变量供后端业务代码读取，目前健康检查只探测 MySQL。
+微信沿用 xcook 的 `WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。七牛使用 `QINIU_*` 配置区域、空间、访问域名和密钥。Redis 使用 `REDIS_ADDR`、`REDIS_PASSWORD` 和 `REDIS_DB`。登录和上传使用服务端环境变量。七牛直传通过 SDK 查询空间上传域名，读取地址使用 `QINIU_PUBLIC_BASE_URL`。升级至迁移 V5 后，已配置七牛及 MySQL 的服务自动回收超过 `XH_IMAGE_RETENTION` 的未引用对象，默认保留 24 小时。存活和就绪探针沿用原有协议。
 
 ## 服务器部署
 
