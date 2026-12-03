@@ -17,6 +17,7 @@ import (
 )
 
 type Business struct {
+	Images           imageStorage
 	DB               *sqlx.DB
 	AppID, AppSecret string
 }

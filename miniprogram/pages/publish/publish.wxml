@@ -36,6 +36,6 @@
     <view class="small muted divider mt16">以「{{me}} · 林家」的身份发布</view>
   </view>
   <view class="footer">
-    <button class="btn" bindtap="publish">发布笔记</button>
+    <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="publish">发布笔记</button>
   </view>
 </view>

@@ -17,6 +17,7 @@ import (
 	"github.com/subosito/gotenv"
 	"xh_kit/backend/internal/api"
 	"xh_kit/backend/internal/database"
+	"xh_kit/backend/internal/photos"
 )
 
 func main() {
@@ -50,6 +51,11 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	gin.SetMode(gin.ReleaseMode)
 	business := api.Business{AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}
+	if bucket, err := photos.FromEnv(); err != nil {
+		return err
+	} else if bucket != nil {
+		business.Images = bucket
+	}
 	var db api.Pinger
 	if dsn := cfg.GetString("mysql_dsn"); dsn != "" {
 		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)

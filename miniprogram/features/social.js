@@ -160,6 +160,7 @@ exports.publish = {
   start(query) {
     const arr = store.arrangement(query.arr || (query.from === 'order' ? store.get().lastCompletedId : '')),
       rows = arr ? store.dishes(arr) : []
+    this.coverKeys = new Map(rows.filter(row => row.cover_key).map(row => [row.img, row.cover_key]))
     const images = [...new Set(rows.map(row => row.img).filter(Boolean).concat(photos))];
     this.setData({
       fromOrder: !!arr,
@@ -203,7 +204,8 @@ exports.publish = {
     photo(event) {
       this.setPhoto(dataOf(event).key)
     },
-    setPhoto(img) {
+    setPhoto(img, key) {
+      if (key) this.coverKeys.set(img, key)
       this.setData({
         img,
         images: this.data.images.includes(img) ? this.data.images : [img].concat(this.data.images)
@@ -220,7 +222,7 @@ exports.publish = {
       this.refresh()
     },
     publish() {
-      if (this.publishing) return;
+      if (this.publishing || this.data.uploading) return;
       const {
         title,
         body,
@@ -238,6 +240,7 @@ exports.publish = {
           title: title.trim(),
           body: body.trim(),
           img,
+          cover_key: this.coverKeys.get(img) || null,
           ratio: 1.25,
           tags,
           likes: 0,

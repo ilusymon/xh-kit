@@ -25,6 +25,8 @@ func (b Business) Router(db Pinger) *gin.Engine {
 	private.GET("/households", b.listHouseholds)
 	private.POST("/households", b.createHousehold)
 	homes := private.Group("/households/:household_id")
+	private.POST("/images", b.issueImage)
+	private.PUT("/images/:id/completion", b.completeImage)
 	private.POST("/invites/join", b.joinInvite)
 	private.POST("/invites/preview", b.previewInvite)
 	homes.POST("/invites", b.inHousehold(createInvite))

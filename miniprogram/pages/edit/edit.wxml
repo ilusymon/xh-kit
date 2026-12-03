@@ -88,7 +88,7 @@
     <view class="tiny muted grow">共 {{preview.mins}} 分钟 · {{written}} 步
       <view>时长按步骤自动加起来</view>
     </view>
-    <button class="btn" bindtap="saveRecipe">{{orig?'保存修改':'存进菜谱'}}</button>
+    <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="saveRecipe">{{orig?'保存修改':'存进菜谱'}}</button>
   </view>
 </view>
 <template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,photoOptions}}"/>

@@ -86,8 +86,9 @@ exports.edit = {
       this.form = store.clone(example);
       this.refresh()
     },
-    setPhoto(value) {
+    setPhoto(value, key) {
       this.form.img = value;
+      this.form.cover_key = key || null;
       this.refresh()
     },
     field(event) {
@@ -149,7 +150,7 @@ exports.edit = {
       this.refresh()
     },
     async saveRecipe() {
-      if (this.saving) return;
+      if (this.saving || this.data.uploading) return;
       const form = store.clone(this.form),
         orig = this.data.orig;
       form.name = form.name.trim();

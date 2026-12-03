@@ -17,27 +17,6 @@ const ask = (title, content, confirmText, action) => wx.showModal({
 const dataOf = event => event.currentTarget.dataset
 const photos = [...new Set(store.seed.recipes.concat(store.seed.discoverRecipes).map(recipe => recipe.img).filter(Boolean))]
 
-function nativePhoto(callback) {
-  wx.chooseMedia({
-    count: 1,
-    mediaType: ['image'],
-    sourceType: ['album', 'camera'],
-    success: result => {
-      const path = result.tempFiles[0].tempFilePath;
-      const target = wx.env.USER_DATA_PATH + '/' + store.uid('photo') + '.' + ((path.match(/\.(jpe?g|png|webp|heic)$/i) || [])[1] || 'jpg');
-      wx.getFileSystemManager().copyFile({
-        srcPath: path,
-        destPath: target,
-        success: () => callback(target),
-        fail: () => toast('照片保存失败，请重试')
-      })
-    },
-    fail: error => {
-      if (!/cancel/.test(error.errMsg || '')) toast('无法读取照片，可选用示例图')
-    }
-  })
-}
-
 function navigate(page, params, replace) {
   if (tabs.includes(page)) return wx.switchTab({
     url: url(page)
@@ -188,9 +167,15 @@ module.exports = function(name, options) {
       this.closeSheet();
       this.setPhoto(dataOf(event).key)
     },
-    devicePhoto() {
-      this.closeSheet();
-      nativePhoto(value => this.setPhoto(value))
+    async devicePhoto() {
+      if (this.data.uploading) return
+      this.closeSheet()
+      this.setData({uploading: true})
+      try {
+        const photo = await require('./photo').choosePhoto(wx, getApp().api)
+        if (photo) this.setPhoto(photo.read_url, photo.object_key)
+      } catch (error) { toast(error.details?.[0]?.issue || error.message) }
+      finally { this.setData({uploading: false}) }
     },
     onShareAppMessage() {
       const id = this.query.id;
