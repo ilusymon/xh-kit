@@ -25,6 +25,7 @@ func (b Business) Router(db Pinger) *gin.Engine {
 	private.POST("/households", b.createHousehold)
 	homes := private.Group("/households/:household_id")
 	homes.GET("", b.inHousehold(readHousehold))
+	homes.GET("/members", b.inHousehold(listMembers))
 	homes.GET("/members/:user_id", b.inHousehold(readMember))
 	private.GET("/session", func(c *gin.Context) { OK(c, "成功", gin.H{"user_id": c.GetString("user_id")}) })
 	r.POST(businessPrefix+"/sessions", b.login)

@@ -5,15 +5,6 @@ const {
   ask,
   toast
 } = require('../shared/page')
-const members = data => store.seed.members.map(member => {
-  const dishes = data.recipes.filter(recipe => recipe.source === 'family' && recipe.who === member.name)
-  return Object.assign({}, member, {
-    user: store.avatar(member.name),
-    count: dishes.length,
-    made: dishes.reduce((sum, recipe) => sum + recipe.made, 0),
-    dishes: dishes.map(recipe => store.recipeView(recipe))
-  })
-})
 const invite = {
   invite() {
     this.setData({
@@ -34,8 +25,7 @@ exports.me = {
       favN = data.posts.filter(post => post.collected).length + data.recipes.filter(recipe => recipe.fav).length
     const top = data.recipes.filter(recipe => recipe.made).sort((left, right) => right.made - left.made).slice(0, 4)
     return {
-      user: store.avatar(store.seed.app.me),
-      members: members(data),
+
       top: top.map(recipe => ({
         id: recipe.id,
         name: recipe.name,
@@ -83,6 +73,10 @@ exports.me = {
     }
   },
   methods: Object.assign({}, invite, {
+    refresh() {
+      this.setData(exports.me.read(store.get()))
+      return require('../shared/household').refreshHousehold.call(this)
+    },
     login() {
       getApp().login().then(() => { this.refresh(); toast('登录成功') }).catch(error => toast(error.message))
     },
@@ -138,13 +132,4 @@ exports.me = {
       toast(name + ' 不再算常备')
     }
   })
-}
-exports.family = {
-  read(data) {
-    return {
-      members: members(data),
-      cookCount: data.cookCount
-    }
-  },
-  methods: invite
 }

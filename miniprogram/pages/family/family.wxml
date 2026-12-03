@@ -10,6 +10,10 @@
   </block>
   <block wx:else>
     <view class="sectionName">{{household.name}}</view>
+    <view class="card mt12 row" wx:for="{{members}}" wx:key="user_id">
+      <template is="avatar" data="{{user:item.user,size:88}}"/>
+      <view><view class="bold">{{item.display_name}}{{item.self ? '（我）' : ''}}</view><view class="small muted">{{item.cooking_bio}}</view></view>
+    </view>
     <view class="small muted mt12">厨房常备</view>
     <view class="chips"><text class="chip" wx:for="{{household.pantry}}" wx:key="*this">{{item}}</text></view>
   </block>

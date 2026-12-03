@@ -3,11 +3,13 @@
 <template is="nav" data="{{nav,title:'我的'}}"/>
 <view class="bottom">
   <button class="btn slim" bindtap="login">微信登录</button>
-  <view class="pad20 row mt4">
+  <view wx:if="{{!ready}}" class="pad20">{{error || '正在读取家庭…'}}<button wx:if="{{error}}" bindtap="refresh">重试</button></view>
+  <view wx:elif="{{!household}}" class="pad20"><button class="btn" data-page="family" bindtap="go">创建家庭厨房</button></view>
+  <view wx:else class="pad20 row mt4">
     <template is="avatar" data="{{user,size:120}}"/>
     <view>
       <view style="font-size:44rpx" class="bold">{{me}}</view>
-      <view class="small muted mt4">林家 · {{members.length}} 口人</view>
+      <view class="small muted mt4">{{household.name}} · {{members.length}} 口人</view>
     </view>
   </view>
   <view class="stats card margin mt16">
@@ -35,10 +37,10 @@
     <text class="small link">管理 ›</text>
   </view>
   <view class="panel margin row household" data-page="family" bindtap="go">
-    <view wx:for="{{members}}" wx:key="name" class="center">
+    <view wx:for="{{members}}" wx:key="user_id" class="center">
       <template is="avatar" data="{{user:item.user,size:88}}"/>
-      <view class="small bold mt6">{{item.name===me?'我':item.name}}</view>
-      <view class="tiny muted mt4">拿手 {{item.count}} 道</view>
+      <view class="small bold mt6">{{item.display_name}}{{item.self?'（我）':''}}</view>
+      <view class="tiny muted mt4">{{item.cooking_bio}}</view>
     </view>
   </view>
   <view class="panel list margin mt12">

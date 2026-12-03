@@ -3,12 +3,7 @@ const {toast} = page
 Page(page('family', {
   initial: {household: null, ready: false, familyName: '', displayName: ''},
   methods: {
-    async refresh() {
-      try {
-        const {data} = await getApp().api.request({path: '/households/current'})
-        this.setData({household: data, ready: true, error: ''})
-      } catch (error) { this.setData({ready: false, error: error.message}) }
-    },
+    refresh: require('../../shared/household').refreshHousehold,
     input(event) { this.setData({[event.currentTarget.dataset.field]: event.detail.value}) },
     async create() {
       if (this.data.saving) return
