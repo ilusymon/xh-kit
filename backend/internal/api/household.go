@@ -27,10 +27,13 @@ func firstHousehold(ctx context.Context, tx *sqlx.Tx, user string) (*household, 
 	if err != nil {
 		return nil, err
 	}
+	return &h, loadPantry(ctx, tx, &h)
+}
+
+func loadPantry(ctx context.Context, tx *sqlx.Tx, h *household) error {
 	h.Pantry = []string{}
-	err = tx.SelectContext(ctx, &h.Pantry, `SELECT i.name FROM household_pantry p JOIN ingredient i ON i.id=p.ingredient_id
+	return tx.SelectContext(ctx, &h.Pantry, `SELECT i.name FROM household_pantry p JOIN ingredient i ON i.id=p.ingredient_id
  WHERE p.household_id=? ORDER BY i.id`, h.ID)
-	return &h, err
 }
 
 func (b Business) currentHousehold(c *gin.Context) {
