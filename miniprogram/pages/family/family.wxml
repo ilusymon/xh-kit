@@ -1,4 +1,5 @@
 <import src="../../templates/ui.wxml"/>
+<import src="../../templates/invite.wxml"/>
 <template is="nav" data="{{nav,back:true,title:'家里人'}}"/>
 <view class="pad20">
   <view wx:if="{{!ready}}" class="muted">{{error || '正在读取家庭…'}}<button wx:if="{{error}}" bindtap="refresh">重试</button></view>
@@ -15,7 +16,10 @@
       <template is="avatar" data="{{user:item.user,size:88}}"/>
       <view><view class="bold">{{item.display_name}}{{item.self ? '（我）' : ''}}</view><view class="small muted">{{item.cooking_bio}}</view></view>
     </view>
+    <button class="btn mt12" bindtap="invite">邀请家人</button>
     <view class="small muted mt12">厨房常备</view>
     <view class="chips"><text class="chip" wx:for="{{household.pantry}}" wx:key="*this">{{item}}</text></view>
   </block>
 </view>
+
+<template is="inviteSheet" data="{{sheet,invitation}}"/>

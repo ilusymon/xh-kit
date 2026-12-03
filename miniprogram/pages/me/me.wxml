@@ -53,7 +53,7 @@
     </view>
   </view>
 </view>
-<template is="inviteSheet" data="{{sheet}}"/>
+<template is="inviteSheet" data="{{sheet,invitation}}"/>
 <view wx:if="{{sheet==='pantry'}}" class="mask" bindtap="closeSheet">
   <view class="sheet" catchtap="noop">
     <view class="grip"/>

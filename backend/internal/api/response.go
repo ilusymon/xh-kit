@@ -40,6 +40,7 @@ const (
 	IdempotencyConflict ErrorCode = "IDEMPOTENCY_CONFLICT"
 	EmptyDraft          ErrorCode = "EMPTY_DRAFT"
 	RecipeNameTaken     ErrorCode = "RECIPE_NAME_TAKEN"
+	InviteInvalid       ErrorCode = "INVITE_INVALID"
 	InternalError       ErrorCode = "INTERNAL_ERROR"
 )
 
@@ -55,6 +56,7 @@ var errorDefaults = map[ErrorCode]struct {
 	IdempotencyConflict: {http.StatusConflict, "同一请求号已用于其他提交"},
 	EmptyDraft:          {http.StatusConflict, "请先向草稿添加菜谱"},
 	RecipeNameTaken:     {http.StatusConflict, "家中已有同名菜谱"},
+	InviteInvalid:       {http.StatusGone, "邀请已失效，请联系家人重新分享"},
 	InternalError:       {http.StatusInternalServerError, "服务暂时不可用"},
 }
 

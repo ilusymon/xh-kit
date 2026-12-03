@@ -5,17 +5,7 @@ const {
   ask,
   toast
 } = require('../shared/page')
-const invite = {
-  invite() {
-    this.setData({
-      sheet: 'invite'
-    })
-  },
-  sendInvite() {
-    this.closeSheet();
-    toast('本地演示，不会真的发出邀请')
-  }
-}
+const invite = require('../shared/invite')
 exports.me = {
   initial: {
     pantryName: ''
@@ -98,7 +88,8 @@ exports.me = {
         this.refresh();
         toast('已重置')
       });
-      if (key === 'pantry' || key === 'invite') this.setData({
+      if (key === 'invite') return this.invite()
+      if (key === 'pantry') this.setData({
         sheet: key,
         pantryName: ''
       });

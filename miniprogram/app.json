@@ -14,6 +14,7 @@
     "pages/post/post",
     "pages/publish/publish",
     "pages/family/family",
+    "pages/invite/invite",
     "pages/favs/favs",
     "pages/request-demo/request-demo"
   ],

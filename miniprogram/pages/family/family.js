@@ -3,6 +3,7 @@ const {toast} = page
 Page(page('family', {
   initial: {household: null, ready: false, familyName: '', displayName: ''},
   methods: {
+    ...require('../../shared/invite'),
     refresh: require('../../shared/household').refreshHousehold,
     async switchHome(event) {
       const home = this.data.homes[Number(event.detail.value)]

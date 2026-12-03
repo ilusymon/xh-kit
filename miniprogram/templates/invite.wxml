@@ -1,17 +1,13 @@
 <template name="inviteSheet">
-  <view wx:if="{{sheet==='invite'}}" class="mask" bindtap="closeSheet">
+  <view wx:if="{{sheet==='invite' && invitation}}" class="mask" bindtap="closeSheet">
     <view class="sheet" catchtap="noop">
       <view class="grip"/>
       <view class="sectionName">邀请家人一起用</view>
-      <view class="small muted mt8">邀请家人加入「林家的小灶」，一起点菜、录菜谱。本地演示仅预览邀请卡。</view>
       <view class="invitePreview">
-        <view class="shareBrand tiny muted">
-          <image src="/images/logo.png"/>星禾小灶</view>
-        <view class="bold mt6">小雨邀请你加入林家的小灶，一起点今晚吃什么</view>
-        <image src="/images/dishes/hsr.jpg" mode="aspectFill"/>
-        <view class="tiny muted">▣ 小程序</view>
+        <view class="bold">{{invitation.inviter_name}}邀请你加入「{{invitation.household_name}}」</view>
+        <view class="tiny muted mt12">邀请七天内有效</view>
       </view>
-      <button class="btn" bindtap="sendInvite">发到微信群</button>
+      <button class="btn" open-type="share">分享给微信家人</button>
     </view>
   </view>
 </template>
