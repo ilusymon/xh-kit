@@ -83,6 +83,9 @@ exports.me = {
     }
   },
   methods: Object.assign({}, invite, {
+    login() {
+      getApp().login().then(() => { this.refresh(); toast('登录成功') }).catch(error => toast(error.message))
+    },
     stat(event) {
       const {
         page,

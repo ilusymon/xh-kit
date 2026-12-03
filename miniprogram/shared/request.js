@@ -114,6 +114,7 @@ function createClient(platform, baseUrl) {
   return {
     request: options => dispatch(options),
     createSubmission,
+    getSession,
     setSession: session => platform.setStorageSync(sessionKey, session),
     clearSession: () => platform.removeStorageSync(sessionKey)
   }

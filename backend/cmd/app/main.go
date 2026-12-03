@@ -49,6 +49,7 @@ func run(cmd *cobra.Command, _ []string) error {
 		logrus.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
 	}
 	gin.SetMode(gin.ReleaseMode)
+	business := api.Business{AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}
 	var db api.Pinger
 	if dsn := cfg.GetString("mysql_dsn"); dsn != "" {
 		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
@@ -59,8 +60,9 @@ func run(cmd *cobra.Command, _ []string) error {
 		}
 		defer store.SQL.Close()
 		db = store.SQL
+		business.DB = store.SQL
 	}
-	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: api.Router(db), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: cfg.GetString("addr"), Handler: business.Router(db), ReadHeaderTimeout: 5 * time.Second}
 	done := make(chan error, 1)
 	listener, err := net.Listen("tcp", srv.Addr)
 	if err != nil {

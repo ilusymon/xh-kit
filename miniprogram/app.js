@@ -3,8 +3,20 @@ const { createClient } = require('./shared/request')
 
 App({
   onLaunch() {
-    // 页面和后续登录流程通过 getApp().api 共用当前环境的业务客户端。
     this.api = createClient(wx, API_BASE_URL)
-    require('./model/store').get()
+    this.login().catch(error => wx.showToast({title: error.message, icon: 'none'}))
+  },
+  login() {
+    if (!this.loggingIn) {
+      this.loggingIn = new Promise((resolve, reject) => wx.login({
+        success: result => result.code ? resolve(result.code) : reject(new Error('微信登录失败，请重试')),
+        fail: () => reject(new Error('微信登录失败，请重试'))
+      })).then(code => this.api.request({path: '/sessions', method: 'POST', auth: false, data: {code}}))
+        .then(({data}) => {
+          this.api.setSession(data)
+          return data
+        }).finally(() => { this.loggingIn = null })
+    }
+    return this.loggingIn
   }
 })

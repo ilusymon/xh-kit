@@ -9,7 +9,9 @@ import (
 
 type Pinger interface{ PingContext(context.Context) error }
 
-func Router(db Pinger) *gin.Engine {
+func Router(db Pinger) *gin.Engine { return Business{}.Router(db) }
+
+func (b Business) Router(db Pinger) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(businessRequests())
@@ -18,6 +20,7 @@ func Router(db Pinger) *gin.Engine {
 			Fail(c, ResourceNotFound)
 		}
 	})
+	r.POST(businessPrefix+"/sessions", b.login)
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 	r.GET("/readyz", func(c *gin.Context) {
 		if db != nil {

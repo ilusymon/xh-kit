@@ -2,6 +2,7 @@
 <import src="../../templates/invite.wxml"/>
 <template is="nav" data="{{nav,title:'我的'}}"/>
 <view class="bottom">
+  <button class="btn slim" bindtap="login">微信登录</button>
   <view class="pad20 row mt4">
     <template is="avatar" data="{{user,size:120}}"/>
     <view>
