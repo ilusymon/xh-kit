@@ -17,12 +17,12 @@ fi
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 deployment_name=${XH_DEPLOY_ENV:-production}
 [[ $deployment_name =~ ^[a-zA-Z0-9_-]+$ ]] || die "环境目录名无效"
+remote=https://gitee.com/ilusymon/xh-kit.git
 
 if repo_root=$(git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null); then
     [[ $sync_only == false ]] || die "--sync-only 用于独立部署目录"
     git_dir=$(git -C "$repo_root" rev-parse --absolute-git-dir)
     deployment_dir="$repo_root/backend/deployments/$deployment_name"
-    remote=origin
     branch=${1:-$(git -C "$repo_root" branch --show-current)}
     compose_file=""
 else
@@ -30,7 +30,6 @@ else
     deployment_dir="$script_dir"
     git_dir="$deployment_dir/.deploy-repo.git"
     [[ -f "$git_dir/HEAD" ]] || git init --bare --quiet "$git_dir"
-    remote=https://github.com/ilusymon/xh-kit.git
     branch=${1:-master}
     compose_file="$deployment_dir/docker-compose.yml"
     [[ -r $compose_file ]] || die "缺少 $compose_file"

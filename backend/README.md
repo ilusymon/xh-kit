@@ -45,9 +45,9 @@ Compose 通过 `env_file` 将同目录 `.env` 中的变量注入容器；部署�
 bash /path/to/xh-kit/backend/scripts/deploy.sh develop/1.1
 ```
 
-脚本从自身位置定位仓库，从 `origin` 拉取指定分支，使用临时检出的后端目录作为构建上下文，并通过所选环境的 Compose 配置启动 `kit`，等待容器健康。省略分支时使用当前分支。环境目录由 `XH_DEPLOY_ENV` 选择，默认 `production`，可用 `XH_ENV_FILE` 指定其他环境文件路径。
+脚本从自身位置定位仓库，从 Gitee 镜像 `https://gitee.com/ilusymon/xh-kit.git` 拉取指定分支，使用临时检出的后端目录作为构建上下文，并通过所选环境的 Compose 配置启动 `kit`，等待容器健康。省略分支时使用当前分支。环境目录由 `XH_DEPLOY_ENV` 选择，默认 `production`，可用 `XH_ENV_FILE` 指定其他环境文件路径。
 
-独立部署模式可将 `scripts/deploy.sh` 和 `deployments/production/docker-compose.yml` 复制到服务目录（如 `/opt/xh-api`），环境文件放在同一目录的 `.env`。脚本在 `.deploy-repo.git` 中维护源码工作区，将服务目录中的 `backend/` 链接到该工作区的后端源码，并显式传给 Compose 作为 `XH_BUILD_CONTEXT`。独立模式默认使用 `master`，`bash deploy.sh --sync-only master` 可单独同步源码。
+独立部署模式可将 `scripts/deploy.sh` 和 `deployments/production/docker-compose.yml` 复制到服务目录（如 `/opt/xh-api`），环境文件放在同一目录的 `.env`。脚本同样从 Gitee 镜像拉取代码，在 `.deploy-repo.git` 中维护源码工作区，将服务目录中的 `backend/` 链接到该工作区的后端源码，并显式传给 Compose 作为 `XH_BUILD_CONTEXT`。独立模式默认使用 `master`，`bash deploy.sh --sync-only master` 可单独同步源码。
 
 脚本需要 Bash、Git、tar、flock 和 Docker Compose。数据库迁移按数据库设计文档独立执行。
 
