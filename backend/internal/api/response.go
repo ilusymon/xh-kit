@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"runtime/debug"
 
 	"github.com/gin-gonic/gin"
 )
@@ -84,6 +85,12 @@ func Fail(c *gin.Context, code ErrorCode, details ...ErrorDetail) {
 	}
 	if details == nil {
 		details = []ErrorDetail{}
+	}
+	if status >= http.StatusInternalServerError {
+		if _, captured := c.Get(errorStackKey); !captured {
+			// Ordinary Go errors have no origin stack; capture the responding handler before it returns.
+			c.Set(errorStackKey, string(debug.Stack()))
+		}
 	}
 	c.AbortWithStatusJSON(status, struct {
 		response

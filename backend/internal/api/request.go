@@ -18,7 +18,7 @@ import (
 
 const Prefix = "/api/v1"
 const businessTimeout = 10 * time.Second
-const panicStackKey = "api.panic_stack"
+const errorStackKey = "api.error_stack"
 
 func IsBusinessPath(path string) bool {
 	return path == Prefix || strings.HasPrefix(path, Prefix+"/")
@@ -36,7 +36,7 @@ func Requests(logger *logrus.Logger) gin.HandlerFunc {
 	recovery := gin.CustomRecoveryWithWriter(nil, func(c *gin.Context, recovered any) {
 		// Panic values may contain credentials; record the type and call stack instead.
 		_ = c.Error(fmt.Errorf("panic recovered (%T)", recovered))
-		c.Set(panicStackKey, string(debug.Stack()))
+		c.Set(errorStackKey, string(debug.Stack()))
 		if c.Writer.Written() {
 			c.Abort()
 			return
@@ -69,7 +69,7 @@ func Requests(logger *logrus.Logger) gin.HandlerFunc {
 			}
 			entry = entry.WithField("error", strings.Join(messages, "; "))
 		}
-		if stack, ok := c.Get(panicStackKey); ok {
+		if stack, ok := c.Get(errorStackKey); ok {
 			entry = entry.WithField("stack", stack)
 		}
 		if c.Writer.Status() >= http.StatusInternalServerError || len(c.Errors) > 0 {

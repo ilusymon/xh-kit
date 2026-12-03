@@ -1,6 +1,7 @@
 package app_test
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"os/exec"
@@ -58,10 +59,15 @@ func TestStartupMigrationFailure(t *testing.T) {
 			cmd := exec.CommandContext(ctx, binary, args...)
 			cmd.Dir = dir
 			cmd.Env = append(append([]string{}, env...), "XH_MYSQL_DSN="+tc.dsn)
-			output, err := cmd.CombinedOutput()
+			var stderr bytes.Buffer
+			cmd.Stderr = &stderr
+			output, err := cmd.Output()
 			log := string(output)
 			if err == nil || ctx.Err() != nil || !strings.Contains(log, tc.want) {
 				t.Fatalf("expected startup to fail with %q, got %v: %s", tc.want, err, log)
+			}
+			if stderr.Len() != 0 || !strings.Contains(log, "\ngoroutine") || !strings.Contains(log, "main.go:") {
+				t.Fatalf("startup diagnostics must include a stack on stdout; stderr = %s, stdout = %s", stderr.String(), log)
 			}
 			if strings.Contains(log, "HTTP server listening") || strings.Contains(log, "private-secret") {
 				t.Fatalf("startup served requests or exposed credentials: %s", log)

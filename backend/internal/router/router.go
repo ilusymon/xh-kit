@@ -11,6 +11,7 @@ import (
 
 	httpapi "xh_kit/backend/internal/api"
 	"xh_kit/backend/internal/household"
+	"xh_kit/backend/internal/logging"
 	"xh_kit/backend/internal/photos"
 	"xh_kit/backend/internal/session"
 )
@@ -31,6 +32,7 @@ func (b Business) Router(db Pinger) *gin.Engine {
 	logger := b.Logger
 	if logger == nil {
 		logger = logrus.New()
+		logging.Configure(logger, "development")
 	}
 	client := b.HTTPClient
 	if client == nil {

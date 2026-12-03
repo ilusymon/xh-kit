@@ -20,11 +20,19 @@ go run ./cmd/app --env-file deployments/production/.env
 
 需要外部 YAML 时，从 `configs/config.example.yaml` 准备配置，通过 `--config /absolute/path/config.yaml` 或 `XH_CONFIG_FILE` 指定。YAML 支持环境变量占位符，`${NAME}` 要求变量已设置，`${NAME:默认值}` 在变量未设置时使用默认值。明确指定的配置文件缺失会使启动失败。
 
-监听地址按显式 `--addr`、环境变量 `XH_ADDR`、外部 YAML 的 `addr`、默认值 `:8080` 依次选择。设置 `XH_ENV=production` 启用 JSON 日志。`GET /healthz` 检查存活，`GET /readyz` 检查就绪。
+监听地址按显式 `--addr`、环境变量 `XH_ADDR`、外部 YAML 的 `addr`、默认值 `:8080` 依次选择。`GET /healthz` 检查存活，`GET /readyz` 检查就绪。
 
 `XH_MYSQL_DSN` 选择 `kit` 数据库，按 UTC 读写时间。留空可独立启动 HTTP 服务；配置后，每次应用启动都会先通过 golang-migrate 执行 `migrations/` 中尚未应用的 SQL，成功后才启动 HTTP 和后台任务。没有新版本时正常继续，迁移失败或版本为 dirty 时启动失败。sqlx 和 GORM 共享同一业务连接池，迁移使用临时连接以隔离多语句执行权限。命令与旧库接入说明见 [数据库设计](docs/数据库/数据库设计.md#5-安装与首版约定)。
 
 微信使用 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，七牛使用 `QINIU_*`。升级至迁移 V5 后，已配置七牛及 MySQL 的服务自动回收超过 `XH_IMAGE_RETENTION` 的未引用对象，默认保留 24 小时。
+
+### 控制台日志与异常排查
+
+应用日志统一写到标准输出，避免 IDE 将标准错误流中的 INFO 也显示成红色。日志包含时间、级别和输出代码的文件行号；启动时记录环境、数据库迁移、连接池及后台任务状态，退出时记录 HTTP 关闭过程。业务请求记录路由模板、HTTP 状态、耗时和 `trace_id`，不记录请求头、查询参数或请求体。
+
+默认 `XH_ENV=development` 使用可读文本，多行显示异常堆栈；`XH_ENV=production` 使用单行 JSON，堆栈保留在 `stack` 字段。`configs/.env.example` 面向生产部署，使用该文件进行本地调试时，在 IDE 运行配置中设置 `XH_ENV=development`；进程环境变量优先于环境文件。修改后需要重新运行应用。
+
+500 响应记录 handler 返回错误时的堆栈，panic 记录触发现场的堆栈，启动失败记录退出现场的堆栈。Go 的普通 `error` 和 `%w` 包装不自动保存错误创建时的调用栈，handler 堆栈不能还原已经返回的 service/repo 调用。预期的 4xx 业务错误不打印堆栈，内部诊断不会返回给小程序；用响应中的 `trace_id` 关联服务日志。
 
 ## 容器与部署
 
