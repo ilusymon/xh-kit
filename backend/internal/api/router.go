@@ -20,6 +20,8 @@ func (b Business) Router(db Pinger) *gin.Engine {
 			Fail(c, ResourceNotFound)
 		}
 	})
+	private := r.Group(businessPrefix, b.authenticate)
+	private.GET("/session", func(c *gin.Context) { OK(c, "成功", gin.H{"user_id": c.GetString("user_id")}) })
 	r.POST(businessPrefix+"/sessions", b.login)
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 	r.GET("/readyz", func(c *gin.Context) {

@@ -148,7 +148,7 @@ exports.edit = {
       if (!this.form[field].length) this.form[field].push(field === 'steps' ? step() : ['', '', 'g']);
       this.refresh()
     },
-    saveRecipe() {
+    async saveRecipe() {
       if (this.saving) return;
       const form = store.clone(this.form),
         orig = this.data.orig;
@@ -163,6 +163,10 @@ exports.edit = {
       if (!form.ingredients.length) return toast('至少写一样用料');
       if (!form.steps.length) return toast('至少写一步做法');
       this.saving = true;
+      try { await getApp().api.request({path: '/session'}) } catch (error) {
+        this.saving = false
+        return toast(error.message)
+      }
       if (!orig) Object.assign(form, {
         id: store.uid('u'),
         source: 'family',

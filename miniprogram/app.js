@@ -3,7 +3,9 @@ const { createClient } = require('./shared/request')
 
 App({
   onLaunch() {
-    this.api = createClient(wx, API_BASE_URL)
+    this.api = createClient(wx, API_BASE_URL, () => this.login())
+    this.lastOwner = this.api.getSession()?.user_id
+    this.api.clearSession()
     this.login().catch(error => wx.showToast({title: error.message, icon: 'none'}))
   },
   login() {
@@ -13,7 +15,11 @@ App({
         fail: () => reject(new Error('微信登录失败，请重试'))
       })).then(code => this.api.request({path: '/sessions', method: 'POST', auth: false, data: {code}}))
         .then(({data}) => {
+          const changed = this.lastOwner && this.lastOwner !== data.user_id
+          this.lastOwner = data.user_id
           this.api.setSession(data)
+          require('./model/store').setScope(this.api.cacheKey())
+          if (changed) wx.reLaunch({url: '/pages/index/index'})
           return data
         }).finally(() => { this.loggingIn = null })
     }

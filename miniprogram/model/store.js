@@ -1,5 +1,5 @@
 const seed = require('./seed')
-const key = 'xinghe.local.v1'
+let key = 'xinghe.local.v1.guest'
 const clone = value => JSON.parse(JSON.stringify(value))
 const colors = {
   '大火': ['#EE5A1F', '#C9430E', '#FDE9E0'],
@@ -345,6 +345,12 @@ function waterfall(posts) {
   return columns
 }
 module.exports = {
+  setScope(scope) {
+    if (key !== scope) {
+      key = scope
+      state = undefined
+    }
+  },
   seed,
   clone,
   colors,

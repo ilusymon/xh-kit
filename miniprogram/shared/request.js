@@ -42,12 +42,14 @@ function unpack({ statusCode: status, data: body, header = {} }) {
   throw new RequestError('INVALID_RESPONSE', '服务响应异常，请稍后再试', { status, trace_id })
 }
 
-function createClient(platform, baseUrl) {
+function createClient(platform, baseUrl, renew) {
   const env = platform.getAccountInfoSync().miniProgram.envVersion
   // 一个地址供各版本共用，也可在本地配置中按微信环境分别指定地址。
   const origin = typeof baseUrl === 'string' ? baseUrl : baseUrl && baseUrl[env]
   const sessionKey = 'xh.api.session.' + env + '.' + origin
   const getSession = () => platform.getStorageSync(sessionKey) || null
+
+  let lastOwner = getSession()?.user_id
 
   async function dispatch({ path, method = 'GET', data, auth = true }, safeWrite = false, owner) {
     if (!origin || (env !== 'develop' && !/^https:\/\//.test(origin))) {
@@ -84,6 +86,24 @@ function createClient(platform, baseUrl) {
     return unpack(response)
   }
 
+  async function request(options, safeWrite, owner) {
+    const start = getSession()
+    const expected = owner || (start && start.user_id) || lastOwner
+    let result
+    try {
+      result = await dispatch(options, safeWrite, owner)
+    } catch (error) {
+      if (!renew || options.auth === false || error.code !== 'UNAUTHENTICATED') throw error
+      const current = getSession() || await renew()
+      if (expected && expected !== current.user_id) throw new RequestError('ACCOUNT_CHANGED', '账号已切换，请重新填写')
+      result = await dispatch(options, safeWrite, current.user_id)
+    }
+    if (options.auth !== false && expected && getSession()?.user_id !== expected) {
+      throw new RequestError('ACCOUNT_CHANGED', '账号已切换，请重新填写')
+    }
+    return result
+  }
+
   // 仅用于契约明确按 request_id 去重的写接口。一个对象代表用户的一次提交。
   function createSubmission({ path, method = 'POST', data }) {
     const session = getSession()
@@ -98,7 +118,7 @@ function createClient(platform, baseUrl) {
           attempt = (async () => {
             if (!requestId) requestId = await uuid(platform)
             const body = Object.assign(JSON.parse(snapshot), { request_id: requestId })
-            return dispatch({ path, method, data: body }, true, owner)
+            return request({ path, method, data: body }, true, owner)
           })().catch(error => {
             // 保留原号、路径和参数；仅网络故障或原账号恢复登录后允许再次发送。
             if (error.retryable || error.code === 'UNAUTHENTICATED') attempt = null
@@ -112,10 +132,14 @@ function createClient(platform, baseUrl) {
   }
 
   return {
-    request: options => dispatch(options),
+    request,
+    cacheKey: () => sessionKey + '.user.' + (getSession()?.user_id || 'guest'),
     createSubmission,
     getSession,
-    setSession: session => platform.setStorageSync(sessionKey, session),
+    setSession(session) {
+      lastOwner = session.user_id
+      platform.setStorageSync(sessionKey, session)
+    },
     clearSession: () => platform.removeStorageSync(sessionKey)
   }
 }

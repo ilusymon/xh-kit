@@ -180,3 +180,26 @@ test('联调页展示加载、成功、首次超时及登录失效，重试时�
   await page.loadRecipes()
   assert.equal(page.data.message, '已加载 3 道测试菜谱')
 })
+
+test('401 后保留原提交，换账号时拒绝重放', async () => {
+  for (const user of ['21', '22']) {
+    const { platform, calls } = fixture()
+    const client = createClient(platform, 'http://localhost:8080', async () => {
+      const next = {user_id: user, access_token: 'new-token'}
+      client.setSession(next)
+      return next
+    })
+    const pending = client.request({path, method: 'POST', data: original})
+    reply(calls.shift(), 401, 'UNAUTHENTICATED', null)
+    if (user === '22') {
+      await assert.rejects(pending, {code: 'ACCOUNT_CHANGED'})
+      assert.equal(calls.length, 0)
+    } else {
+      await new Promise(resolve => setImmediate(resolve))
+      assert.deepEqual(calls[0].data, original)
+      assert.equal(calls[0].header.Authorization, 'Bearer new-token')
+      reply(calls.shift(), 201, 'OK', {id: '1'})
+      await pending
+    }
+  }
+})
