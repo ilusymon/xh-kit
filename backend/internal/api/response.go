@@ -44,20 +44,29 @@ const (
 	InternalError       ErrorCode = "INTERNAL_ERROR"
 )
 
-var errorDefaults = map[ErrorCode]struct {
-	status  int
-	message string
-}{
-	ValidationError:     {http.StatusBadRequest, "请检查提交的字段"},
-	Unauthenticated:     {http.StatusUnauthorized, "请重新登录"},
-	HouseholdForbidden:  {http.StatusForbidden, "没有该家庭的访问权限"},
-	ResourceNotFound:    {http.StatusNotFound, "资源不存在"},
-	RevisionConflict:    {http.StatusConflict, "内容已被修改，请刷新后重试"},
-	IdempotencyConflict: {http.StatusConflict, "同一请求号已用于其他提交"},
-	EmptyDraft:          {http.StatusConflict, "请先向草稿添加菜谱"},
-	RecipeNameTaken:     {http.StatusConflict, "家中已有同名菜谱"},
-	InviteInvalid:       {http.StatusGone, "邀请已失效，请联系家人重新分享"},
-	InternalError:       {http.StatusInternalServerError, "服务暂时不可用"},
+func errorDefaults(code ErrorCode) (int, string, bool) {
+	switch code {
+	case ValidationError:
+		return http.StatusBadRequest, "请检查提交的字段", true
+	case Unauthenticated:
+		return http.StatusUnauthorized, "请重新登录", true
+	case HouseholdForbidden:
+		return http.StatusForbidden, "没有该家庭的访问权限", true
+	case ResourceNotFound:
+		return http.StatusNotFound, "资源不存在", true
+	case RevisionConflict:
+		return http.StatusConflict, "内容已被修改，请刷新后重试", true
+	case IdempotencyConflict:
+		return http.StatusConflict, "同一请求号已用于其他提交", true
+	case EmptyDraft:
+		return http.StatusConflict, "请先向草稿添加菜谱", true
+	case RecipeNameTaken:
+		return http.StatusConflict, "家中已有同名菜谱", true
+	case InviteInvalid:
+		return http.StatusGone, "邀请已失效，请联系家人重新分享", true
+	default:
+		return http.StatusInternalServerError, "服务暂时不可用", false
+	}
 }
 
 type ErrorDetail struct {
@@ -68,20 +77,19 @@ type ErrorDetail struct {
 
 // Fail writes the public error and aborts the Gin chain. The calling handler must return.
 func Fail(c *gin.Context, code ErrorCode, details ...ErrorDetail) {
-	spec, known := errorDefaults[code]
-	if !known || code == InternalError {
+	status, message, known := errorDefaults(code)
+	if !known {
 		code = InternalError
-		spec = errorDefaults[code]
 		details = nil
 	}
 	if details == nil {
 		details = []ErrorDetail{}
 	}
-	c.AbortWithStatusJSON(spec.status, struct {
+	c.AbortWithStatusJSON(status, struct {
 		response
 		Details []ErrorDetail `json:"details"`
 	}{
-		response: response{string(code), spec.message, nil, TraceID(c.Request.Context())},
+		response: response{string(code), message, nil, TraceID(c.Request.Context())},
 		Details:  details,
 	})
 }

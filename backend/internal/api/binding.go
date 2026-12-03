@@ -13,9 +13,12 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
-var requestValidator = newRequestValidator()
+// Validator is the behavior required by JSON binding.
+type Validator interface {
+	Struct(any) error
+}
 
-func newRequestValidator() *validator.Validate {
+func NewValidator() *validator.Validate {
 	v := validator.New()
 	v.SetTagName("binding")
 	v.RegisterTagNameFunc(func(field reflect.StructField) string {
@@ -27,7 +30,7 @@ func newRequestValidator() *validator.Validate {
 
 // BindJSON reads one JSON object into a request struct and validates its binding tags.
 // On failure it sends the public response. The handler must return immediately.
-func BindJSON[T any](c *gin.Context, dst *T) bool {
+func BindJSON[T any](c *gin.Context, dst *T, requestValidator Validator) bool {
 	var body json.RawMessage
 	decoder := json.NewDecoder(c.Request.Body)
 	if err := decoder.Decode(&body); err != nil || body[0] != '{' || decoder.Decode(new(json.RawMessage)) != io.EOF {

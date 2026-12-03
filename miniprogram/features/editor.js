@@ -164,7 +164,7 @@ exports.edit = {
       if (!form.ingredients.length) return toast('至少写一样用料');
       if (!form.steps.length) return toast('至少写一步做法');
       this.saving = true;
-      try { await getApp().api.request({path: '/session'}) } catch (error) {
+      try { await getApp().api.request({path: '/sessions/current'}) } catch (error) {
         this.saving = false
         return toast(error.message)
       }

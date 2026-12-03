@@ -1,0 +1,38 @@
+[
+  {
+    "body": "{\"steps\":[{\"step_minutes\":1}]}",
+    "field": ""
+  },
+  {
+    "body": "{\"steps\":[{\"step_minutes\":1},{\"step_minutes\":0}]}",
+    "field": "steps[1].step_minutes"
+  },
+  {
+    "body": "{}",
+    "field": "steps"
+  },
+  {
+    "body": "{\"steps\":[{\"step_minutes\":3},{\"step_minutes\":\"secret\"}]}",
+    "field": "steps[1].step_minutes"
+  },
+  {
+    "body": "{\"steps\":\"secret\"}",
+    "field": "steps"
+  },
+  {
+    "body": "{\"steps\":",
+    "field": "body"
+  },
+  {
+    "body": "{} {}",
+    "field": "body"
+  },
+  {
+    "body": "null",
+    "field": "body"
+  },
+  {
+    "body": "",
+    "field": "body"
+  }
+]

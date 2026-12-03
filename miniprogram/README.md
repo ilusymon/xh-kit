@@ -28,3 +28,14 @@
 - 录菜等按请求号去重的接口，首次提交时保存 `const submission = api.createSubmission({ path, data: form })` 并调用 `submission.send()`。遇到可重试的网络错误时再次调用同一对象的 `send()`。用户修改表单或发起新提交时创建新对象。普通写操作使用 `api.request`，由业务页处理失败结果。
 
 开发者工具的「R04 业务请求联调」编译模式使用独立的内存会话和测试响应。三种演示步骤及自动化测试命令见 [R04 验收用例](../doc/需求单/R04-小程序统一发起业务请求.md)。
+
+
+## 测试
+
+自动化测试位于 `tests/`，在本目录运行以下命令。
+
+```bash
+node --test tests/*.test.js
+```
+
+测试目录已通过 `project.config.json` 的 `packOptions.ignore` 配置从小程序打包中排除。

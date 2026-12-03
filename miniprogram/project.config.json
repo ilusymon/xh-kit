@@ -25,7 +25,12 @@
   "projectname": "xinghe-xiaozao",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "tests"
+      }
+    ],
     "include": []
   },
   "appid": "wx167ec4dc5c054ead",

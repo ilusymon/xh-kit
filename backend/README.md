@@ -1,28 +1,54 @@
 # 星禾小灶后端
 
-在本目录执行 `go run ./cmd/app`，访问 `http://localhost:8080/healthz`。使用 `go test ./...` 运行测试。
+在本目录运行 `go test ./...` 和 `go vet ./...`。Go 业务按领域组织在 `internal/`，路由装配入口为 `internal/router/router.go`。Go 测试代码 `*_test.go` 集中在 `tests/<module>/`，公共 API 的固定请求与响应样例位于 `tests/testdata/api/`。
 
-Cobra 的 `--addr` 优先于环境变量 `XH_ADDR`，其次读取 `configs/config.yaml` 和内置默认值。设置 `XH_ENV=production` 启用 JSON 日志。
+## 配置与本地运行
 
-`configs/config.yaml` 支持 Spring 风格的环境变量占位符。`${NAME}` 要求变量已设置，缺失时启动报错。`${NAME:默认值}` 在变量未设置时使用默认值，例如 `${REDIS_ADDR:redis:6379}`。PowerShell 中可用 `$env:REDIS_ADDR = '127.0.0.1:6379'` 覆盖地址。Docker 镜像包含同一份 YAML，Compose 从宿主环境或项目的 `.env` 将变量传入容器。
-
-后端启动时从当前目录加载 `.env`，已有进程环境变量优先。新环境可从 `.env.example` 复制一份并填写凭据。`XH_MYSQL_DSN` 选择 `kit` 数据库，按 UTC 读写时间。留空可独立启动 HTTP 服务。配置数据库后，启动时检查连接，运行时 `GET /readyz` 在数据库不可用时返回 503。sqlx 和 GORM 共享同一 database/sql 连接池。发布时独立运行 golang-migrate，首次建库、旧库接入和增量升级见 [数据库设计](../doc/数据库/数据库设计.md#5-安装与首版约定)。
-
-在已有 xcook 服务的 Docker 主机上，从本目录运行 `docker compose up -d --build`。容器通过外部网络 `umifox-net` 访问 `mysql8:3306` 和 `redis:6379`。宿主机默认发布端口为 8080，可通过 `KIT_PORT` 覆盖。在 Docker 网络外直接运行 Go 时，需将 DSN 中的主机及端口改为可访问的 MySQL 地址。
-
-微信沿用 xcook 的 `WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。七牛使用 `QINIU_*` 配置区域、空间、访问域名和密钥。Redis 使用 `REDIS_ADDR`、`REDIS_PASSWORD` 和 `REDIS_DB`。登录和上传使用服务端环境变量。七牛直传通过 SDK 查询空间上传域名，读取地址使用 `QINIU_PUBLIC_BASE_URL`。升级至迁移 V5 后，已配置七牛及 MySQL 的服务自动回收超过 `XH_IMAGE_RETENTION` 的未引用对象，默认保留 24 小时。存活和就绪探针沿用原有协议。
-
-## 服务器部署
-
-在服务器的 Git 仓库中，将 `.env` 放在 `backend/docker-compose.yml` 同目录，然后执行：
+服务默认读取环境变量，监听 `:8080`。仅在明确需要启动服务时运行以下命令。
 
 ```bash
-cd backend
-bash deploy.sh develop/1.1
+go run ./cmd/app
 ```
 
-省略参数时使用当前检出的分支。脚本从 `origin` 拉取指定分支的最新提交，从临时目录构建，并使用该提交的 Compose 配置启动 `kit-api`，等待容器健康。服务器的 Git 工作区保留在原分支。数据库迁移仍按上面的发布说明独立执行。
+本地使用环境文件时，从 `configs/.env.example` 复制到 `deployments/production/.env` 并填写实际值，然后显式传入路径。
 
-服务器也可将脚本放在已有服务目录（如 `/opt/xh-api`）的 `docker-compose.yml` 和 `.env` 旁边。该目录没有 Git 工作区时，脚本从 GitHub 拉取代码，在 `.deploy-repo.git` 中维护独立工作区。服务目录下的 `backend/` 链接到该工作区的后端源码，每次部署更新到指定提交并从这里构建。服务器 Compose 文件的 `build` 可设为 `./backend`。此模式默认部署 `master`。执行 `./deploy.sh --sync-only master` 可单独更新源码。
+```bash
+go run ./cmd/app --env-file deployments/production/.env
+```
+
+也可用 `XH_ENV_FILE` 指定环境文件。已有进程环境变量优先于文件中的值。环境文件由本地或部署环境提供，并被 Git 和 Docker 构建上下文忽略。
+
+需要外部 YAML 时，从 `configs/config.example.yaml` 准备配置，通过 `--config /absolute/path/config.yaml` 或 `XH_CONFIG_FILE` 指定。YAML 支持环境变量占位符，`${NAME}` 要求变量已设置，`${NAME:默认值}` 在变量未设置时使用默认值。明确指定的配置文件缺失会使启动失败。
+
+监听地址按显式 `--addr`、环境变量 `XH_ADDR`、外部 YAML 的 `addr`、默认值 `:8080` 依次选择。设置 `XH_ENV=production` 启用 JSON 日志。`GET /healthz` 检查存活，`GET /readyz` 检查就绪。
+
+`XH_MYSQL_DSN` 选择 `kit` 数据库，按 UTC 读写时间。留空可独立启动 HTTP 服务，配置后启动时检查连接。sqlx 和 GORM 共享同一 database/sql 连接池。数据库迁移位于 `migrations/`，发布时独立执行 golang-migrate。命令与旧库接入说明见 [数据库设计](docs/数据库/数据库设计.md#5-安装与首版约定)。
+
+微信使用 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，七牛使用 `QINIU_*`。升级至迁移 V5 后，已配置七牛及 MySQL 的服务自动回收超过 `XH_IMAGE_RETENTION` 的未引用对象，默认保留 24 小时。
+
+## 容器与部署
+
+生产环境文件位于 `deployments/production/`，Docker 构建上下文为本目录。可在本目录执行以下命令。
+
+```bash
+docker build -f deployments/production/Dockerfile -t xh-backend .
+docker compose --env-file deployments/production/.env -f deployments/production/docker-compose.yml up -d --build
+```
+
+Compose 使用外部网络 `umifox-net` 访问 `mysql8:3306` 和 `redis:6379`，默认发布端口为 8080，可用 `KIT_PORT` 覆盖。Docker 网络外直接运行 Go 时，需将 DSN 主机及端口改为可访问的 MySQL 地址。真实 YAML 可通过容器挂载，并给应用传入 `--config`。
+
+## 服务器发布脚本
+
+在服务器的 Git 仓库中，将环境文件放在 `backend/deployments/production/.env`。从任意工作目录执行脚本。
+
+```bash
+bash /path/to/xh-kit/backend/scripts/deploy.sh develop/1.1
+```
+
+脚本从自身位置定位仓库，从 `origin` 拉取指定分支，使用临时检出的后端目录作为构建上下文，并通过所选环境的 Compose 配置启动 `kit-api`，等待容器健康。省略分支时使用当前分支。环境目录由 `XH_DEPLOY_ENV` 选择，默认 `production`，可用 `XH_ENV_FILE` 指定其他环境文件路径。
+
+独立部署模式可将 `scripts/deploy.sh` 和 `deployments/production/docker-compose.yml` 复制到服务目录（如 `/opt/xh-api`），环境文件放在同一目录的 `.env`。脚本在 `.deploy-repo.git` 中维护源码工作区，将服务目录中的 `backend/` 链接到该工作区的后端源码，并显式传给 Compose 作为 `XH_BUILD_CONTEXT`。独立模式默认使用 `master`，`bash deploy.sh --sync-only master` 可单独同步源码。
+
+脚本需要 Bash、Git、tar、flock 和 Docker Compose。数据库迁移按数据库设计文档独立执行。
 
 `develop/1.1`、`release/1.1` 和 `fix/1.1` 的首个镜像标签分别为 `1.1.001.bata`、`1.1.001.release` 和 `1.1.001.fix`。`master` 和 `main` 使用分支名代替版本号，例如 `master.001.release`。序号按版本和后缀独立递增，记录在服务器仓库的 Git 目录中。已构建的序号即使启动失败也会保留。

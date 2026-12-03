@@ -1,0 +1,68 @@
+{
+  "ok": {
+    "code": "OK",
+    "message": "已完成",
+    "data": null
+  },
+  "created": {
+    "code": "OK",
+    "message": "已保存",
+    "data": {
+      "id": "9007199254740993"
+    }
+  },
+  "empty page": {
+    "code": "OK",
+    "message": "成功",
+    "data": {
+      "items": [],
+      "next_cursor": null
+    }
+  },
+  "unauthenticated": {
+    "code": "UNAUTHENTICATED",
+    "message": "请重新登录",
+    "data": null,
+    "details": []
+  },
+  "forbidden": {
+    "code": "HOUSEHOLD_FORBIDDEN",
+    "message": "没有该家庭的访问权限",
+    "data": null,
+    "details": []
+  },
+  "conflict": {
+    "code": "REVISION_CONFLICT",
+    "message": "内容已被修改，请刷新后重试",
+    "data": null,
+    "details": [
+      {
+        "field": "revision",
+        "current_revision": 4
+      }
+    ]
+  },
+  "validation": {
+    "code": "VALIDATION_ERROR",
+    "message": "请检查提交的字段",
+    "data": null,
+    "details": [
+      {
+        "field": "steps[0].minutes",
+        "issue": "每步时长须为 1–240 分钟"
+      }
+    ]
+  },
+  "panic": {
+    "code": "INTERNAL_ERROR",
+    "message": "服务暂时不可用",
+    "data": null,
+    "details": []
+  },
+  "missing route": {
+    "code": "RESOURCE_NOT_FOUND",
+    "message": "资源不存在",
+    "data": null,
+    "details": []
+  }
+}

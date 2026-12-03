@@ -39,8 +39,13 @@ func FromEnv() (*Bucket, error) {
 	}
 	cred := credentials.NewCredentials(ak, sk)
 	provider := query.Query(ak, name)
+	return NewBucket(name, base, cred, provider), nil
+}
+
+// NewBucket constructs a storage adapter from explicit credentials and a region provider.
+func NewBucket(name, base string, cred *credentials.Credentials, provider region.RegionsProvider) *Bucket {
 	obj := objects.NewObjectsManager(&objects.ObjectsManagerOptions{Options: httpclient.Options{Credentials: cred, Regions: provider}}).Bucket(name)
-	return &Bucket{name, base, cred, provider, obj}, nil
+	return &Bucket{name, base, cred, provider, obj}
 }
 
 func (b *Bucket) Name() string              { return b.name }

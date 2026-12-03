@@ -13,44 +13,50 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 	"github.com/subosito/gotenv"
-	"xh_kit/backend/internal/api"
+	"xh_kit/backend/internal/config"
 	"xh_kit/backend/internal/database"
 	"xh_kit/backend/internal/photos"
+	"xh_kit/backend/internal/router"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cmd := &cobra.Command{Use: "app", Args: cobra.NoArgs, RunE: run, SilenceUsage: true, SilenceErrors: true}
+	logger := logrus.New()
+	cmd := &cobra.Command{Use: "app", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error { return run(cmd, args, logger) }, SilenceUsage: true, SilenceErrors: true}
 	cmd.Flags().String("addr", ":8080", "HTTP listen address")
+	cmd.Flags().String("config", "", "External YAML configuration file (or XH_CONFIG_FILE)")
+	cmd.Flags().String("env-file", "", "Environment file (or XH_ENV_FILE, default .env)")
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logrus.Fatal(err)
+		logger.Fatal(err)
 	}
 }
 
-func run(cmd *cobra.Command, _ []string) error {
-	if err := gotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return errors.New("cannot load backend .env")
-	}
-	cfg := viper.New()
-	cfg.SetConfigName("config")
-	cfg.AddConfigPath("configs")
-	if err := readConfig(cfg); err != nil {
+func run(cmd *cobra.Command, _ []string, logger *logrus.Logger) error {
+	envFile, err := cmd.Flags().GetString("env-file")
+	if err != nil {
 		return err
 	}
-	cfg.SetEnvPrefix("XH")
-	cfg.AutomaticEnv()
-	cfg.SetDefault("addr", ":8080")
-	if err := cfg.BindPFlag("addr", cmd.Flags().Lookup("addr")); err != nil {
+	if envFile == "" {
+		envFile = os.Getenv("XH_ENV_FILE")
+	}
+	optionalEnv := envFile == ""
+	if optionalEnv {
+		envFile = ".env"
+	}
+	if err := gotenv.Load(envFile); err != nil && !(optionalEnv && errors.Is(err, os.ErrNotExist)) {
+		return errors.New("cannot load environment file")
+	}
+	cfg, err := config.Load(cmd)
+	if err != nil {
 		return err
 	}
 	if cfg.GetString("env") == "production" {
-		logrus.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
+		logger.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
 	}
 	gin.SetMode(gin.ReleaseMode)
-	business := api.Business{AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}
+	business := router.Business{Logger: logger, HTTPClient: &http.Client{}, AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}
 	bucket, err := photos.FromEnv()
 	if err != nil {
 		return err
@@ -58,7 +64,7 @@ func run(cmd *cobra.Command, _ []string) error {
 	if bucket != nil {
 		business.Images = bucket
 	}
-	var db api.Pinger
+	var db router.Pinger
 	if dsn := cfg.GetString("mysql_dsn"); dsn != "" {
 		ctx, cancel := context.WithTimeout(cmd.Context(), 5*time.Second)
 		store, err := database.Open(ctx, dsn)
@@ -84,10 +90,10 @@ func run(cmd *cobra.Command, _ []string) error {
 	if bucket != nil && business.DB != nil {
 		workerCtx, stopWorker := context.WithCancel(cmd.Context())
 		finished := make(chan struct{})
-		go func() { defer close(finished); photos.RunCollector(workerCtx, business.DB, bucket, retention) }()
+		go func() { defer close(finished); photos.RunCollector(workerCtx, business.DB, bucket, retention, logger) }()
 		defer func() { stopWorker(); <-finished }()
 	}
-	logrus.WithField("addr", listener.Addr().String()).Info("HTTP server listening")
+	logger.WithField("addr", listener.Addr().String()).Info("HTTP server listening")
 	go func() { done <- srv.Serve(listener) }()
 	select {
 	case err := <-done:

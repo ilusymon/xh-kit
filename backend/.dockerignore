@@ -1,2 +1,11 @@
-.env
+.git
 .idea
+**/.idea
+**/.env
+**/.env.*
+miniprogram
+docs
+migrations
+configs
+scripts
+tests
