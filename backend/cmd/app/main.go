@@ -28,6 +28,8 @@ func main() {
 	cmd.Flags().String("addr", ":8080", "HTTP listen address")
 	cmd.Flags().String("config", "", "External YAML configuration file (or XH_CONFIG_FILE)")
 	cmd.Flags().String("env-file", "", "Environment file (or XH_ENV_FILE, default .env)")
+	cmd.Flags().Bool("migrate", false, "Apply pending database migrations and exit")
+	cmd.Flags().String("migrations-path", "migrations", "SQL migration directory")
 	if err := cmd.ExecuteContext(ctx); err != nil {
 		logger.Fatal(err)
 	}
@@ -54,6 +56,17 @@ func run(cmd *cobra.Command, _ []string, logger *logrus.Logger) error {
 	}
 	if cfg.GetString("env") == "production" {
 		logger.SetFormatter(&logrus.JSONFormatter{FieldMap: logrus.FieldMap{logrus.FieldKeyTime: "@timestamp", logrus.FieldKeyMsg: "message"}})
+	}
+	migrateOnly, _ := cmd.Flags().GetBool("migrate")
+	if cfg.GetString("mysql_dsn") != "" || migrateOnly {
+		path, _ := cmd.Flags().GetString("migrations-path")
+		if err := database.Migrate(cmd.Context(), cfg.GetString("mysql_dsn"), path); err != nil {
+			return err
+		}
+		logger.Info("database migrations complete")
+	}
+	if migrateOnly {
+		return nil
 	}
 	gin.SetMode(gin.ReleaseMode)
 	business := router.Business{Logger: logger, HTTPClient: &http.Client{}, AppID: os.Getenv("WECHAT_APP_ID"), AppSecret: os.Getenv("WECHAT_APP_SECRET")}

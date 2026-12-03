@@ -103,20 +103,20 @@ Go 路由装配位于 `backend/internal/router/`，公共 HTTP 实现位于 `bac
 | 行为 | 入口和约定 |
 | --- | --- |
 | 配置、启动和退出 | `backend/cmd/app/` 管理服务及连接池生命周期，SIGINT/SIGTERM 后有 10 秒完成 HTTP 优雅关闭。监听地址按显式 `--addr`、`XH_ADDR`、外部 YAML `addr`、默认 `:8080` 依次选择。启动默认读取环境变量，显式选择 YAML 时才加载文件。 |
-| 数据库 | `internal/database/database.go` 的 `Store.SQL` 和 `Store.ORM` 共享同一 database/sql 连接池。`database.InTx` 在提交成功后才交付结果。通过 `XH_MYSQL_DSN` 注入凭据，DSN 留空允许仅运行 HTTP，配置后启动时检查连接。 |
+| 数据库 | `internal/database/database.go` 的 `Store.SQL` 和 `Store.ORM` 共享同一 database/sql 连接池。`database.InTx` 在提交成功后才交付结果。通过 `XH_MYSQL_DSN` 注入凭据，DSN 留空允许仅运行 HTTP；配置后启动时先通过 `database.Migrate` 执行待应用 SQL，成功后才监听 HTTP 和启动 worker。迁移使用临时连接，失败或 dirty 时应用退出。 |
 | 探针 | `GET /healthz` 检查 HTTP 存活。`GET /readyz` 未配置数据库时返回 200，已配置时在请求上下文内用 2 秒超时探测，故障返回 503。沿用探针响应协议。 |
 | 图片 | `internal/photos` 内维护七牛适配和回收 worker，`cmd/app` 负责生命周期。回收先持久化认领再删存储对象，数据库触发器保护并发引用。 |
-| 打包和发布 | `backend/deployments/production/Dockerfile` 以 `backend/` 为上下文，编译时复制 `cmd/` 和 `internal/`。数据库迁移由发布阶段独立执行，目标为 MySQL 8.4。 |
+| 打包和发布 | `backend/deployments/production/Dockerfile` 以 `backend/` 为上下文，编译时复制 `cmd/` 和 `internal/`，运行镜像包含 `migrations/`。数据库迁移随应用启动自动执行，`app --migrate` 可仅执行迁移后退出，`--migrations-path` 可覆盖 SQL 目录。目标为 MySQL 8.4。 |
 
 设置 `XH_ENV=production` 启用 Logrus JSON 日志。配置和部署细节见 `backend/README.md`。仅在用户明确要求时启动本地预览或开发服务器。
 
 ## 测试文件与验证
 
-- Go 测试代码统一放在 `backend/tests/<module>/`，以 `*_test.go` 命名，使用 `<module>_test` 包调用组件公开入口，由 `go test ./...` 自动发现执行。当前模块为 `api`、`config`、`household`、`photos`、`router`、`session`。
+- Go 测试代码统一放在 `backend/tests/<module>/`，以 `*_test.go` 命名，使用 `<module>_test` 包调用组件公开入口，由 `go test ./...` 自动发现执行。当前模块为 `api`、`app`、`config`、`database`、`household`、`photos`、`router`、`session`。
 - 生产组件通过公开的配置加载、微信换码、存储构造及单批图片回收入口支持独立调用。集中测试通过这些入口或 HTTP handler 验证可观察行为，依赖由构造参数或调用参数传入。
 - 固定请求、预期响应及其他数据夹具放在 `backend/tests/testdata/`，按能力分子目录，由测试代码加载。迁移夹具时核对迁移前后的用例数量，并让文件缺失或解析失败显式导致测试失败。
 - 小程序的 JavaScript 测试位于 `miniprogram/tests/`，使用 Node 测试入口执行。
 
 - 对改动的 Go 文件运行 `gofmt`，在 `backend/` 运行 `go test ./...` 和 `go vet ./...`。用 httptest 验证公共 HTTP 行为和路由装配。
-- MySQL 集成测试使用迁移到最新版本的专用可丢弃测试库，通过 `XH_TEST_DSN` 指定。验证权限、回滚、重试和并发只产生一次业务效果。缺少测试库时，在交付中说明被跳过的验证。
+- MySQL 集成测试使用迁移到最新版本的专用可丢弃测试库，通过 `XH_TEST_DSN` 指定。迁移测试在同一实例创建并删除独立临时库，账号需具备 CREATE/DROP DATABASE 权限。验证权限、回滚、重试和并发只产生一次业务效果。缺少测试库时，在交付中说明被跳过的验证。
 - 涉及小程序调用时，在仓库根目录运行 `node --test miniprogram/tests/*.test.js`，按 R01 样例核对状态码、JSON 字段和客户端错误处理。

@@ -11,6 +11,7 @@ FROM alpine:3.22
 RUN apk add --no-cache ca-certificates
 WORKDIR /srv
 COPY --from=build /out/app /srv/app
+COPY migrations /srv/migrations
 ENV XH_ENV=production
 USER 65532:65532
 EXPOSE 8080

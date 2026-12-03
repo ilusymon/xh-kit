@@ -5,7 +5,6 @@
 **/.env.*
 miniprogram
 docs
-migrations
 configs
 scripts
 tests
