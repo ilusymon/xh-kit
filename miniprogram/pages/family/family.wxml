@@ -1,34 +1,16 @@
 <import src="../../templates/ui.wxml"/>
-<import src="../../templates/invite.wxml"/>
 <template is="nav" data="{{nav,back:true,title:'家里人'}}"/>
-<view class="withFoot">
-  <view class="pad20 small muted mt6">林家 · {{members.length}} 口人 · 一共开饭 {{cookCount}} 次</view>
-  <view wx:for="{{members}}" wx:key="name" class="card margin mt12">
-    <view class="row">
-      <template is="avatar" data="{{user:item.user,size:88}}"/>
-      <view class="grow">
-        <view class="bold">{{item.name}}{{item.name===me?'（我）':''}}</view>
-        <view class="small muted mt4">{{item.role}}</view>
-      </view>
-      <view class="right">
-        <view class="bold" style="font-size:36rpx">{{item.made}}</view>
-        <view class="tiny muted">次</view>
-      </view>
-    </view>
-    <scroll-view wx:if="{{item.dishes.length}}" scroll-x class="horizontal mt12">
-      <view class="strip">
-        <view wx:for="{{item.dishes}}" wx:key="id" style="width:140rpx" data-page="recipe" data-id="{{item.id}}" bindtap="go">
-          <template is="pic" data="{{r:item,size:140,radius:24}}"/>
-          <view class="ell tiny mt4">{{item.name}}</view>
-        </view>
-      </view>
-    </scroll-view>
-    <view wx:else class="small muted mt12">还没有拿手菜，
-      <text class="blue" data-page="edit" bindtap="go">帮{{item.name===me?'自己':'TA'}}录一道</text>
-    </view>
-  </view>
-  <view class="footer">
-    <button class="btn" bindtap="invite">邀请家人</button>
-  </view>
+<view class="pad20">
+  <view wx:if="{{!ready}}" class="muted">{{error || '正在读取家庭…'}}<button wx:if="{{error}}" bindtap="refresh">重试</button></view>
+  <block wx:elif="{{!household}}">
+    <view class="sectionName">创建家庭厨房</view>
+    <input class="input mt12" placeholder="家庭名" maxlength="128" data-field="familyName" bindinput="input" value="{{familyName}}"/>
+    <input class="input mt12" placeholder="家人怎么称呼你" maxlength="128" data-field="displayName" bindinput="input" value="{{displayName}}"/>
+    <button class="btn mt12" loading="{{saving}}" disabled="{{saving || !familyName || !displayName}}" bindtap="create">创建厨房</button>
+  </block>
+  <block wx:else>
+    <view class="sectionName">{{household.name}}</view>
+    <view class="small muted mt12">厨房常备</view>
+    <view class="chips"><text class="chip" wx:for="{{household.pantry}}" wx:key="*this">{{item}}</text></view>
+  </block>
 </view>
-<template is="inviteSheet" data="{{sheet}}"/>
