@@ -23,6 +23,8 @@
 
 业务页通过 `getApp().api` 发起请求。后端根地址取自本地 `config/secret.config.js` 的 `API_BASE_URL`。填写字符串时，各版本共用该地址；需要分环境时，填写含 `develop`、`trial`、`release` 的地址对象。体验版和正式版使用已登记的 HTTPS 域名。
 
+真机提示 `request:fail url not in domain list` 时，在微信公众平台的小程序后台「开发管理 → 开发设置 → 服务器域名」中，将 `API_BASE_URL` 的 HTTPS 源站地址配置为 **request 合法域名**，例如 `https://xh-api.manaarcade.top`，不带 `/api/v1` 路径。同步开发者工具中的域名配置后，重新进入真机调试验证。此时 Network 常显示 `(failed)` 和 0 B，请求尚未取得业务响应，应先完成域名配置，再排查服务端登录错误。
+
 - 查询使用 `api.request({ path: '/notes', data: { limit: 20 } })`。路径相对于 `/api/v1`，结果保留 `data` 和 `trace_id`。异常的 `code`、`status`、`details` 可用于区分登录失效、家庭权限、版本冲突和字段错误。
 - 登录请求传 `auth: false`。取得 R01 登录响应后调用 `api.setSession(result.data)`，受保护请求会附带 Bearer 令牌。会话缓存按环境和地址隔离。
 - 录菜等按请求号去重的接口，首次提交时保存 `const submission = api.createSubmission({ path, data: form })` 并调用 `submission.send()`。遇到可重试的网络错误时再次调用同一对象的 `send()`。用户修改表单或发起新提交时创建新对象。普通写操作使用 `api.request`，由业务页处理失败结果。

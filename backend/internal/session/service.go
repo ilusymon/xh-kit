@@ -79,10 +79,17 @@ func ExchangeCode(ctx context.Context, client HTTPClient, appID, secret, code st
 	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&wx) != nil {
 		return "", errors.New("invalid WeChat response")
 	}
-	if wx.ErrCode == 40029 || wx.ErrCode == 40163 {
-		return "", &apperr.ValidationError{Field: "code", Reason: "微信登录凭据已失效，请重新登录"}
+	if wx.ErrCode != 0 {
+		failure := &apperr.WeChatLoginError{Code: wx.ErrCode}
+		switch wx.ErrCode {
+		case 40029:
+			failure.Cause = &apperr.ValidationError{Field: "code", Reason: "微信登录凭据无效，请重新登录"}
+		case 40163:
+			failure.Cause = &apperr.ValidationError{Field: "code", Reason: "微信登录凭据已被使用，请重新登录"}
+		}
+		return "", failure
 	}
-	if wx.ErrCode != 0 || wx.OpenID == "" {
+	if wx.OpenID == "" {
 		return "", errors.New("WeChat login failed")
 	}
 	return wx.OpenID, nil

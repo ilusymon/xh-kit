@@ -54,7 +54,7 @@ func BindJSON[T any](c *gin.Context, dst *T, requestValidator Validator) bool {
 	if err := requestValidator.Struct(input); err != nil {
 		var fields validator.ValidationErrors
 		if !errors.As(err, &fields) {
-			Fail(c, InternalError)
+			FailError(c, err)
 			return false
 		}
 		details := make([]ErrorDetail, 0, len(fields))

@@ -26,5 +26,8 @@ func FailError(c *gin.Context, err error) {
 	case errors.Is(err, apperr.ErrInviteInvalid):
 		code = InviteInvalid
 	}
+	if code == InternalError && err != nil {
+		_ = c.Error(err)
+	}
 	Fail(c, code)
 }

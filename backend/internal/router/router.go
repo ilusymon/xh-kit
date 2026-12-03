@@ -47,7 +47,7 @@ func (b Business) Router(db Pinger) *gin.Engine {
 		}
 	})
 	public := r.Group(httpapi.Prefix)
-	sessions := session.NewHandler(b.DB, b.AppID, b.AppSecret, client, validator)
+	sessions := session.NewHandler(b.DB, b.AppID, b.AppSecret, client, validator, logger)
 	private := public.Group("", sessions.Authenticate)
 	sessions.Register(public, private)
 	household.NewHandler(b.DB, validator).Register(private)

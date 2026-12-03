@@ -22,3 +22,15 @@ type ValidationError struct {
 func (e *ValidationError) Error() string {
 	return fmt.Sprintf("invalid field %q: %s", e.Field, e.Reason)
 }
+
+// WeChatLoginError preserves the upstream code without retaining credentials or response text.
+type WeChatLoginError struct {
+	Code  int
+	Cause error
+}
+
+func (e *WeChatLoginError) Error() string {
+	return fmt.Sprintf("WeChat login failed (errcode=%d)", e.Code)
+}
+
+func (e *WeChatLoginError) Unwrap() error { return e.Cause }
