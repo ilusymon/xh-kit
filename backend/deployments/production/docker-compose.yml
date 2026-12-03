@@ -5,7 +5,7 @@ services:
     build:
       context: ${XH_BUILD_CONTEXT:-../..}
       dockerfile: deployments/production/Dockerfile
-    image: xh-kit-api:latest
+    image: ${XH_IMAGE:-xh-kit-api:latest}
     restart: unless-stopped
     env_file:
       - ${XH_ENV_FILE:-.env}

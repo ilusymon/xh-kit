@@ -110,8 +110,8 @@ docker build --label "org.opencontainers.image.revision=$commit" -f "$dockerfile
 echo "$next" > "$counter.tmp"
 mv -- "$counter.tmp" "$counter"
 
-# 将构建上下文和本次镜像显式传给 Compose。
-XH_BUILD_CONTEXT="$source_backend" XH_ENV_FILE="$env_file" docker compose --project-directory "$deployment_dir" --env-file "$env_file" \
+# 传入本次镜像，并覆盖独立部署目录中旧 Compose 的固定标签。
+XH_IMAGE="$image" XH_BUILD_CONTEXT="$source_backend" XH_ENV_FILE="$env_file" docker compose --project-directory "$deployment_dir" --env-file "$env_file" \
     -f "$compose_file" -f - up -d --no-build --pull never --wait kit <<EOF
 services:
   kit:

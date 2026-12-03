@@ -28,14 +28,15 @@ go run ./cmd/app --env-file deployments/production/.env
 
 ## 容器与部署
 
-生产环境文件位于 `deployments/production/`，Docker 构建上下文为本目录。可在本目录执行以下命令。
+生产环境文件位于 `deployments/production/`，Docker 构建上下文为本目录。在本目录通过发布脚本构建并启动，自动生成递增序号标签。
 
 ```bash
-docker build -f deployments/production/Dockerfile -t xh-backend .
-docker compose --env-file deployments/production/.env -f deployments/production/docker-compose.yml up -d --build
+bash scripts/deploy.sh develop/1.1
 ```
 
 Compose 通过 `env_file` 将同目录 `.env` 中的变量注入容器；部署脚本指定 `XH_ENV_FILE` 时，使用该文件。新增环境变量只需修改环境文件。Compose 使用外部网络 `umifox-net` 访问 `mysql8:3306` 和 `redis:6379`，默认发布端口为 8080，可用 `KIT_PORT` 覆盖。Docker 网络外直接运行 Go 时，需将 DSN 主机及端口改为可访问的 MySQL 地址。真实 YAML 可通过容器挂载，并给应用传入 `--config`。
+
+Compose 的镜像由 `XH_IMAGE` 指定，未设置或为空时默认使用 `xh-kit-api:latest`。发布脚本会传入本次生成的完整序号镜像名；直接运行 Compose 时也可通过 `XH_IMAGE=xh-kit-api:1.1.001.bata` 指定已有镜像。
 
 ## 服务器发布脚本
 
@@ -47,7 +48,7 @@ bash /path/to/xh-kit/backend/scripts/deploy.sh develop/1.1
 
 脚本从自身位置定位仓库，从 Gitee 镜像 `https://gitee.com/ilusymon/xh-kit.git` 拉取指定分支，使用临时检出的后端目录作为构建上下文，并通过所选环境的 Compose 配置启动 `kit`，等待容器健康。省略分支时使用当前分支。环境目录由 `XH_DEPLOY_ENV` 选择，默认 `production`，可用 `XH_ENV_FILE` 指定其他环境文件路径。
 
-独立部署模式可将 `scripts/deploy.sh` 和 `deployments/production/docker-compose.yml` 复制到服务目录（如 `/opt/xh-api`），环境文件放在同一目录的 `.env`。脚本同样从 Gitee 镜像拉取代码，在 `.deploy-repo.git` 中维护源码工作区，将服务目录中的 `backend/` 链接到该工作区的后端源码，并显式传给 Compose 作为 `XH_BUILD_CONTEXT`。独立模式默认使用 `master`，`bash deploy.sh --sync-only master` 可单独同步源码。
+独立部署模式可将 `scripts/deploy.sh` 和 `deployments/production/docker-compose.yml` 复制到服务目录（如 `/opt/xh-api`），更新时同步替换这两个文件，环境文件放在同一目录的 `.env`。脚本同样从 Gitee 镜像拉取代码，在 `.deploy-repo.git` 中维护源码工作区，将服务目录中的 `backend/` 链接到该工作区的后端源码，并显式传给 Compose 作为 `XH_BUILD_CONTEXT`。独立模式默认使用 `master`，`bash deploy.sh --sync-only master` 可单独同步源码。
 
 脚本需要 Bash、Git、tar、flock 和 Docker Compose。数据库迁移按数据库设计文档独立执行。
 
