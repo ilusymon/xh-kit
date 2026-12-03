@@ -67,7 +67,9 @@ module.exports = function(name, options) {
         pic: store.image(key)
       }))
     }, options.initial || {}),
-    onLoad(query) {
+    async onLoad(query) {
+      this.loadingPage = true
+      await getApp().ready
       this.query = {};
       Object.keys(query || {}).forEach(key => {
         try {
@@ -86,9 +88,11 @@ module.exports = function(name, options) {
         }
       });
       if (options.start) options.start.call(this, this.query)
+      this.loadingPage = false
+      this.refresh()
     },
     onShow() {
-      this.refresh()
+      if (!this.loadingPage) this.refresh()
     },
     refresh() {
       this.setData(options.read.call(this, store.get()) || {})

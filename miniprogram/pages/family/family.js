@@ -4,6 +4,18 @@ Page(page('family', {
   initial: {household: null, ready: false, familyName: '', displayName: ''},
   methods: {
     refresh: require('../../shared/household').refreshHousehold,
+    async switchHome(event) {
+      const home = this.data.homes[Number(event.detail.value)]
+      if (!home || home.id === this.data.household?.id || this.switching) return
+      this.switching = true
+      try {
+        const api = getApp().api
+        await api.request({path: '/households/' + home.id + '/selection', method: 'PUT'})
+        require('../../shared/household').applyScope(api, home)
+        wx.reLaunch({url: '/pages/family/family'})
+      } catch (error) { toast(error.message) }
+      finally { this.switching = false }
+    },
     input(event) { this.setData({[event.currentTarget.dataset.field]: event.detail.value}) },
     async create() {
       if (this.data.saving) return

@@ -10,6 +10,7 @@
   </block>
   <block wx:else>
     <view class="sectionName">{{household.name}}</view>
+    <picker wx:if="{{homes.length > 1}}" range="{{homes}}" range-key="name" bindchange="switchHome"><view class="link mt12">切换家庭 ›</view></picker>
     <view class="card mt12 row" wx:for="{{members}}" wx:key="user_id">
       <template is="avatar" data="{{user:item.user,size:88}}"/>
       <view><view class="bold">{{item.display_name}}{{item.self ? '（我）' : ''}}</view><view class="small muted">{{item.cooking_bio}}</view></view>

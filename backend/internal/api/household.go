@@ -20,7 +20,8 @@ type household struct {
 func firstHousehold(ctx context.Context, tx *sqlx.Tx, user string) (*household, error) {
 	var h household
 	err := tx.GetContext(ctx, &h, `SELECT h.id,h.name FROM household h JOIN household_member m ON m.household_id=h.id
- WHERE m.user_id=? AND m.left_at IS NULL ORDER BY h.id LIMIT 1`, user)
+ LEFT JOIN household_selection hs ON hs.user_id=m.user_id AND hs.household_id=h.id
+ WHERE m.user_id=? AND m.left_at IS NULL ORDER BY (hs.user_id IS NOT NULL) DESC,h.id LIMIT 1`, user)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

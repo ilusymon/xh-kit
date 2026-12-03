@@ -6,7 +6,9 @@ App({
     this.api = createClient(wx, API_BASE_URL, () => this.login())
     this.lastOwner = this.api.getSession()?.user_id
     this.api.clearSession()
-    this.login().catch(error => wx.showToast({title: error.message, icon: 'none'}))
+    this.ready = this.login().then(() => this.api.request({path: '/households/current'}))
+      .then(({data}) => require('./shared/household').applyScope(this.api, data))
+      .catch(error => wx.showToast({title: error.message, icon: 'none'}))
   },
   login() {
     if (!this.loggingIn) {
@@ -18,7 +20,7 @@ App({
           const changed = this.lastOwner && this.lastOwner !== data.user_id
           this.lastOwner = data.user_id
           this.api.setSession(data)
-          require('./model/store').setScope(this.api.cacheKey())
+          if (changed) require('./model/store').setScope(this.api.cacheKey() + '.household.none')
           if (changed) wx.reLaunch({url: '/pages/index/index'})
           return data
         }).finally(() => { this.loggingIn = null })
