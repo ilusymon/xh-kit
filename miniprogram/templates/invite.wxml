@@ -2,12 +2,19 @@
   <view wx:if="{{sheet==='invite' && invitation}}" class="mask" bindtap="closeSheet">
     <view class="sheet" catchtap="noop">
       <view class="grip"/>
-      <view class="sectionName">邀请家人一起用</view>
+      <view class="between">
+        <view class="sectionName">邀请家人一起用</view>
+        <text class="remove" bindtap="closeSheet">×</text>
+      </view>
+      <view class="small muted mt4">发到家庭群，家里人点开就能加入「{{invitation.household_name}}」，一起点菜、录菜谱。</view>
       <view class="invitePreview">
         <view class="bold">{{invitation.inviter_name}}邀请你加入「{{invitation.household_name}}」</view>
         <view class="tiny muted mt12">邀请七天内有效</view>
       </view>
-      <button class="btn" open-type="share">分享给微信家人</button>
+      <view class="row">
+        <button class="btn ghost grow" bindtap="copyInviteCode">复制邀请码</button>
+        <button class="btn grow" open-type="share">分享给微信家人</button>
+      </view>
     </view>
   </view>
 </template>

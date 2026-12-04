@@ -69,5 +69,9 @@
 </view>
 <block wx:else>
   <template is="nav" data="{{nav,back:true,title:'笔记'}}"/>
-  <template is="empty" data="{{title:'笔记不见了'}}"/>
+  <template is="empty" data="{{title:'笔记不见了',desc:'回发现看看别的'}}"/>
+  <view class="actions">
+    <button class="btn" data-page="discover" bindtap="go">去发现</button>
+  </view>
 </block>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

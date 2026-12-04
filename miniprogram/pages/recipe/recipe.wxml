@@ -60,5 +60,8 @@
 <block wx:else>
   <template is="nav" data="{{nav,back:true,title:'菜谱详情'}}"/>
   <template is="empty" data="{{title:'这道菜已经删掉了',desc:'回到菜谱看看别的'}}"/>
-  <button class="btn margin" data-page="recipes" bindtap="go">回菜谱</button>
+  <view class="actions">
+    <button class="btn" data-page="recipes" bindtap="go">回菜谱</button>
+  </view>
 </block>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

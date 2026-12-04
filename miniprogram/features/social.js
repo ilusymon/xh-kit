@@ -3,20 +3,53 @@ const {
   dataOf,
   navigate,
   toast,
-  photos
+  photos,
+  accountContext
 } = require('../shared/page')
-const author = store.seed.app.me
 const favTabs = ['收藏的笔记', '收藏的菜谱', '我的笔记']
 const current = page => store.get().posts.find(post => post.id === page.query.id)
+
+function discoverEmpty(tab, loggedIn, hasFollowing) {
+  if (tab === '关注' && !loggedIn) {
+    return {
+      emptyTitle: '登录后查看关注的人',
+      emptyDesc: '不登录也能逛「推荐」和「附近」',
+      emptyAction: 'login'
+    }
+  }
+  if (tab === '关注' && !hasFollowing) {
+    return {
+      emptyTitle: '还没有关注的人',
+      emptyDesc: '在「推荐」里看到喜欢的作者，点进笔记就能关注',
+      emptyAction: 'recommend'
+    }
+  }
+  if (tab === '关注') {
+    return {
+      emptyTitle: '关注的人还没发这类笔记',
+      emptyDesc: '换个频道看看，或者自己晒一晒',
+      emptyAction: ''
+    }
+  }
+  return {
+    emptyTitle: '没找到相关笔记',
+    emptyDesc: '换个频道看看，或者自己晒一晒',
+    emptyAction: ''
+  }
+}
+
 exports.discover = {
   initial: {
     tabs: ['关注', '推荐', '附近'],
     tab: '推荐',
     channel: '推荐',
     searching: false,
-    queryText: ''
+    queryText: '',
+    emptyTitle: '没找到相关笔记',
+    emptyDesc: '换个频道看看，或者自己晒一晒',
+    emptyAction: ''
   },
-  read(data) {
+  read(data, ctx = accountContext()) {
     const {
       tab,
       channel,
@@ -25,11 +58,11 @@ exports.discover = {
     let posts = data.posts.filter(post => (channel === '推荐' || post.tags.includes(channel)) && (!query || (post.title + post.body + post.author + post.tags.join('')).includes(query)))
     if (tab === '关注') posts = posts.filter(post => data.following.includes(post.author))
     if (tab === '附近') posts = posts.filter(post => post.dist != null).sort((left, right) => left.dist - right.dist)
-    return {
+    return Object.assign({
       columns: store.waterfall(posts),
       count: posts.length,
       following: data.following.map(store.avatar)
-    }
+    }, discoverEmpty(tab, ctx.loggedIn, data.following.length > 0))
   },
   methods: {
     choose(event) {
@@ -39,6 +72,15 @@ exports.discover = {
       } = dataOf(event);
       this.setData({
         [field]: value
+      });
+      this.refresh()
+    },
+    goRecommend() {
+      this.setData({
+        tab: '推荐',
+        channel: '推荐',
+        searching: false,
+        queryText: ''
       });
       this.refresh()
     },
@@ -71,16 +113,20 @@ exports.post = {
   },
   methods: {
     follow() {
-      const {
-        author: name
-      } = current(this);
+      if (!this.ensureAuth(() => this.follow())) return;
+      const post = current(this);
+      if (!post) return;
+      const name = post.author;
       store.change(data => {
         data.following = data.following.includes(name) ? data.following.filter(item => item !== name) : data.following.concat(name)
       });
-      this.refresh()
+      this.refresh();
+      toast(store.get().following.includes(name) ? '关注了，在「关注」里能看到' : '取消关注')
     },
     collect() {
+      if (!this.ensureAuth(() => this.collect())) return;
       const post = current(this);
+      if (!post) return;
       store.change(() => {
         post.collected = !post.collected;
         post.collects += post.collected ? 1 : -1
@@ -89,6 +135,7 @@ exports.post = {
       toast(post.collected ? '收藏了，在「我的 · 收藏」里' : '取消收藏')
     },
     typeComment(event) {
+      if (!this.ensureAuth()) return;
       const comment = event.detail.value;
       this.setData({
         comment,
@@ -96,6 +143,7 @@ exports.post = {
       })
     },
     focusComment() {
+      if (!this.ensureAuth()) return;
       this.setData({
         focused: true
       })
@@ -106,11 +154,14 @@ exports.post = {
       })
     },
     send() {
+      if (!this.ensureAuth(() => this.send())) return;
       const text = this.data.comment.trim();
       if (!text) return;
+      const post = current(this);
+      if (!post) return;
       store.change(() => {
-        current(this).comments.push({
-          who: author,
+        post.comments.push({
+          who: store.actor(),
           text,
           date: store.today()
         })
@@ -124,8 +175,9 @@ exports.post = {
       toast('评论发出去了')
     },
     save() {
+      if (!this.ensureAuth(() => this.save())) return;
       const post = current(this),
-        recipe = store.attached(post);
+        recipe = post && store.attached(post);
       if (!recipe || post.savedAs || post.familyRecipeId) return
       store.change(data => {
         const id = 'd_' + recipe.id;
@@ -134,7 +186,7 @@ exports.post = {
           who: post.author,
           source: 'discover',
           from: post.author,
-          createdBy: author,
+          createdBy: store.actor(),
           made: 0,
           last: null,
           fav: false,
@@ -171,9 +223,12 @@ exports.publish = {
       rid: rows[0] && store.byId(rows[0].id) ? rows[0].id : ''
     })
   },
-  read(data) {
+  read(data, ctx = accountContext()) {
+    const me = ctx.me || store.actor()
+    const identityLabel = ctx.household ? (me + ' · ' + ctx.household.name) : (data.demo ? (store.seed.app.me + ' · ' + store.seed.app.family) : me)
     return {
-      choices: this.data.images.map(key => ({
+      identityLabel,
+      choices: (this.data.images || photos).map(key => ({
         key,
         pic: store.image(key)
       })),
@@ -223,6 +278,7 @@ exports.publish = {
     },
     publish() {
       if (this.publishing || this.data.uploading) return;
+      if (!this.ensureAuth(() => this.publish())) return;
       const {
         title,
         body,
@@ -236,7 +292,7 @@ exports.publish = {
       store.change(data => {
         data.posts.unshift({
           id,
-          author,
+          author: store.actor(),
           title: title.trim(),
           body: body.trim(),
           img,
@@ -272,9 +328,10 @@ exports.favs = {
       tab: query.tab
     })
   },
-  read(data) {
-    const tab = this.data.tab,
-      posts = data.posts.filter(post => tab === favTabs[0] ? post.collected : post.author === author);
+  read(data, ctx = accountContext()) {
+    const tab = this.data.tab
+    const myName = ctx.me || store.actor()
+    const posts = data.posts.filter(post => tab === favTabs[0] ? post.collected : (post.author === myName || (data.demo && post.author === store.seed.app.me)));
     return {
       columns: store.waterfall(posts),
       count: posts.length,
@@ -290,3 +347,4 @@ exports.favs = {
     }
   }
 }
+exports.discoverEmpty = discoverEmpty

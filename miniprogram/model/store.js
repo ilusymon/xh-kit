@@ -1,5 +1,8 @@
 const seed = require('./seed')
-let key = 'xinghe.local.v1.guest'
+const GUEST_SCOPE = 'xinghe.local.v1.guest'
+const SCHEMA_VERSION = 2
+let key = GUEST_SCOPE
+let currentAuthor = ''
 const clone = value => JSON.parse(JSON.stringify(value))
 const colors = {
   '大火': ['#EE5A1F', '#C9430E', '#FDE9E0'],
@@ -26,8 +29,8 @@ const dayText = day => ({
 const weekday = day => '周' + '日一二三四五六' [parse(day).getDay()]
 const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 const avatar = name => ({
-  name,
-  initial: (name || '家').slice(-1),
+  name: name || '我',
+  initial: (name || '我').slice(-1),
   color: (seed.members.find(member => member.name === name) || seed.externalAuthors[name] || {}).color || '#687069'
 })
 const image = img => img ? (/^[\w-]+$/.test(img) ? '/images/dishes/' + img + '.jpg' : img) : ''
@@ -44,7 +47,44 @@ const scale = (amount, base, people) => {
 }
 let state
 
-function initial() {
+function shiftedPosts(cleanUserFlags) {
+  const now = today()
+  const shift = day => offset(now, Math.round((parse(day) - parse(seed.defaults.mealDate)) / 86400000))
+  return clone(seed.posts).map(post => {
+    post.date = shift(post.date)
+    post.comments.forEach(comment => {
+      comment.date = shift(comment.date)
+    })
+    if (cleanUserFlags) {
+      post.liked = false
+      post.collected = false
+      post.savedAs = null
+    }
+    return post
+  })
+}
+
+function empty(isGuest) {
+  return {
+    v: SCHEMA_VERSION,
+    demo: false,
+    diners: seed.defaults.diners,
+    cookCount: 0,
+    pantry: isGuest ? [] : clone(seed.defaults.pantry),
+    following: [],
+    mealType: seed.defaults.mealType,
+    mealDate: today(),
+    recipes: [],
+    posts: shiftedPosts(true),
+    arrangements: [],
+    tonight: [],
+    extras: [],
+    bought: {},
+    lastCompletedId: null
+  }
+}
+
+function demo() {
   const data = clone(seed),
     now = today(),
     shift = day => offset(now, Math.round((parse(day) - parse(seed.defaults.mealDate)) / 86400000))
@@ -66,6 +106,8 @@ function initial() {
     }
   })
   return Object.assign({}, data.defaults, {
+    v: SCHEMA_VERSION,
+    demo: true,
     mealDate: now,
     recipes: data.recipes,
     posts: data.posts,
@@ -78,12 +120,16 @@ function initial() {
 }
 
 function get() {
+  if (key === GUEST_SCOPE) {
+    if (!state || state.v !== SCHEMA_VERSION) state = empty(true)
+    return state
+  }
   if (!state) {
     try {
-      state = wx.getStorageSync(key)
+      if (typeof wx !== 'undefined' && wx.getStorageSync) state = wx.getStorageSync(key)
     } catch (error) {}
-    if (!state || !Array.isArray(state.recipes)) {
-      state = initial();
+    if (!state || state.v !== SCHEMA_VERSION || !Array.isArray(state.recipes)) {
+      state = empty(false);
       save()
     }
   }
@@ -95,13 +141,16 @@ function get() {
 }
 
 function save() {
+  if (key === GUEST_SCOPE || typeof wx === 'undefined' || !wx.setStorageSync) return
   try {
     wx.setStorageSync(key, state)
   } catch (error) {
-    wx.showToast({
-      title: '本地空间不足，改动未保存',
-      icon: 'none'
-    })
+    if (wx.showToast) {
+      wx.showToast({
+        title: '本地空间不足，改动未保存',
+        icon: 'none'
+      })
+    }
   }
 }
 
@@ -112,14 +161,26 @@ function change(action) {
 }
 
 function reset() {
-  state = initial();
+  state = empty(key === GUEST_SCOPE);
   save()
 }
+
+function loadDemo() {
+  state = demo();
+  save()
+}
+
+function hasUserData(data = get()) {
+  return Boolean(data.demo || data.recipes.length || data.arrangements.length || data.cookCount || data.tonight.length ||
+    data.following.length || data.posts.some(post => post.liked || post.collected || post.author === (currentAuthor || seed.app.me) && String(post.id).startsWith('m')))
+}
+
+const actor = () => currentAuthor || (get().demo ? seed.app.me : '我')
 const byId = id => get().recipes.find(recipe => recipe.id === id)
 const arrangement = id => get().arrangements.find(arr => arr.id === id)
-const entry = id => ({
+const entry = (id, by) => ({
   id,
-  by: seed.app.me
+  by: by || actor()
 })
 
 function toggle(list, id) {
@@ -345,12 +406,21 @@ function waterfall(posts) {
   return columns
 }
 module.exports = {
+  GUEST_SCOPE,
+  getScope: () => key,
   setScope(scope) {
-    if (key !== scope) {
-      key = scope
+    const target = scope || GUEST_SCOPE
+    if (key !== target) {
+      key = target
       state = undefined
     }
   },
+  setAuthor(name) {
+    currentAuthor = name || ''
+  },
+  actor,
+  hasUserData,
+  loadDemo,
   seed,
   clone,
   colors,

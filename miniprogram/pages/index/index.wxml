@@ -55,7 +55,7 @@
     <text class="sectionName">快手菜 · 20 分钟内 · {{quick.length}} 道</text>
     <text class="small muted" data-page="recipes" bindtap="go">全部菜谱</text>
   </view>
-  <scroll-view scroll-x class="horizontal">
+  <scroll-view wx:if="{{quick.length}}" scroll-x class="horizontal">
     <view class="strip pad">
       <view wx:for="{{quick}}" wx:key="id" class="thumb" style="width:224rpx" data-page="recipe" data-id="{{item.id}}" bindtap="go">
         <view class="relative">
@@ -67,11 +67,13 @@
           <template is="heat" data="{{r:item,w:120,h:8}}"/>
         </view>
       </view>
-      <text wx:if="{{!quick.length}}" class="muted">都已经在{{mealType}}里了</text>
     </view>
   </scroll-view>
+  <view wx:else class="panel margin">
+    <view class="small muted">{{quickEmptyText}}</view>
+  </view>
   <view class="section sectionName">好久没做了</view>
-  <view class="panel list margin">
+  <view wx:if="{{old.length}}" class="panel list margin">
     <view wx:for="{{old}}" wx:key="id" class="row line" data-page="recipe" data-id="{{item.id}}" bindtap="go">
       <template is="pic" data="{{r:item,size:88,radius:44}}"/>
       <view class="grow">
@@ -83,4 +85,8 @@
       </text>
     </view>
   </view>
+  <view wx:else class="panel margin">
+    <view class="small muted">{{oldEmptyText}}</view>
+  </view>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

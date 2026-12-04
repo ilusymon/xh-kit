@@ -925,3 +925,71 @@ image {
 .shopEntry {
   background: #FCF1D6
 }
+
+.loginSheet {
+  padding-bottom: calc(64rpx + env(safe-area-inset-bottom))
+}
+
+.loginHero {
+  padding: 12rpx 16rpx 36rpx
+}
+
+.loginLogo {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 32rpx;
+  margin: 0 auto
+}
+
+.loginTitle {
+  font-size: 34rpx;
+  font-weight: 800;
+  margin-top: 28rpx;
+  color: #1B1F1C
+}
+
+.loginDesc {
+  margin-top: 16rpx;
+  line-height: 1.6
+}
+
+.loginBtn {
+  min-height: 100rpx;
+  font-size: 32rpx
+}
+
+.loginTerms {
+  margin-top: 28rpx;
+  line-height: 1.6
+}
+
+.emptySheet {
+  padding: 48rpx 24rpx 36rpx
+}
+
+.emptyInline {
+  padding: 28rpx 0;
+  color: #687069;
+  font-size: 26rpx
+}
+
+.modeOpt {
+  padding: 28rpx;
+  background: #ECEFEA;
+  border-radius: 28rpx;
+  margin-top: 20rpx
+}
+
+.modeIcon {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: #FDE9E0;
+  color: #C9430E;
+  font-size: 34rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0
+}

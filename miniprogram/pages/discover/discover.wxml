@@ -28,6 +28,16 @@
     </view>
   </scroll-view>
   <template wx:if="{{count}}" is="waterfall" data="{{columns,me}}"/>
-  <template wx:else is="empty" data="{{title:tab==='关注'?'关注的人还没发这类笔记':'没找到相关笔记',desc:'换个频道看看，或者自己晒一晒'}}"/>
+  <block wx:else>
+    <template is="empty" data="{{title:emptyTitle,desc:emptyDesc}}"/>
+    <view wx:if="{{emptyAction==='login'}}" class="actions">
+      <button class="btn ghost" bindtap="goRecommend">去看推荐</button>
+      <button class="btn" bindtap="openLogin">微信一键登录</button>
+    </view>
+    <view wx:elif="{{emptyAction==='recommend'}}" class="actions">
+      <button class="btn" bindtap="goRecommend">去看推荐</button>
+    </view>
+  </block>
 </view>
 <button class="publishFab" bindtap="go" data-page="publish">＋ 晒一晒</button>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

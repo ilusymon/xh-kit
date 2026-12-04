@@ -23,6 +23,15 @@
       </view>
     </block>
   </scroll-view>
+  <view wx:elif="{{!count}}" class="catalogEmpty">
+    <view style="width:100%">
+      <template is="empty" data="{{title:'家里还没有菜谱',desc:'自己录一道，或者去「发现」看看别人家在做什么'}}"/>
+      <view class="actions">
+        <button class="btn ghost" data-page="edit" bindtap="go">录入第一道</button>
+        <button class="btn" data-page="discover" bindtap="go">去发现</button>
+      </view>
+    </view>
+  </view>
   <view wx:else class="catalogBody">
     <view class="side">
       <view wx:for="{{sections}}" wx:key="cat" class="sideItem {{index===active?'active':''}}" data-index="{{index}}" bindtap="jump">
@@ -43,8 +52,8 @@
           </block>
         </view>
       </view>
-      <view class="pad tiny muted mt12" style="min-height:65vh">没有更多了 · 
-        <text class="blue" data-page="edit" bindtap="go">录一道新菜</text>
+      <view class="pad tiny muted mt12 center" style="min-height:65vh;padding-top:48rpx">没有更多了 · 
+        <text class="orange bold" data-page="edit" bindtap="go">录一道新菜</text>
       </view>
     </scroll-view>
   </view>
@@ -63,3 +72,4 @@
     </view>
   </view>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

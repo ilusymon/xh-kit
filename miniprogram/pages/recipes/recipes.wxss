@@ -14,10 +14,17 @@
   height: 84rpx
 }
 
-.catalogBody, .results {
+.catalogBody, .results, .catalogEmpty {
   flex: 1;
   min-height: 0;
   background: #fff
+}
+
+.catalogEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F3F5F2
 }
 
 .catalogBody {

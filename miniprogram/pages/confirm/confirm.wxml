@@ -31,4 +31,5 @@
     </view>
   </block>
 </view>
-<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList}}"/>
+<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

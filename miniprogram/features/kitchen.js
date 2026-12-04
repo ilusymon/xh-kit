@@ -2,32 +2,41 @@ const store = require('../model/store')
 const {
   dataOf,
   navigate,
-  toast
+  toast,
+  accountContext
 } = require('../shared/page')
 const view = recipe => store.recipeView(recipe)
 exports.index = {
-  read(data) {
+  read(data, ctx = accountContext()) {
     const rows = store.dishes(),
       day = store.today();
     const recipes = data.recipes.map(view);
     const recent = store.arrangement(data.lastCompletedId);
+    const hasRecipes = recipes.length > 0;
+    const hasAnyQuick = recipes.some(row => row.mins <= 20);
     return {
-      family: store.seed.app.familyName,
+      family: ctx.familyTitle,
       day: store.dateText(day),
       week: store.weekday(day),
       todayMeals: data.arrangements.filter(arr => arr.completed && arr.date === day).sort((a, b) => store.seed.enums.mealTypes.indexOf(a.mealType) - store.seed.enums.mealTypes.indexOf(b.mealType)).map(store.arrView),
       last: recent && recent.completedAt === day ? store.arrView(recent) : null,
       mealType: data.mealType,
+      hasRecipes,
       rows,
       sum: store.summary(rows),
       sh: store.shopping(rows),
       veg: rows.length && !rows.some(row => row.cat === '素菜') ? recipes.filter(row => row.cat === '素菜' && !row.selected).sort((a, b) => a.mins - b.mins)[0] || null : null,
       quick: recipes.filter(row => !row.selected && row.mins <= 20).sort((a, b) => b.made - a.made),
-      old: recipes.filter(row => row.last && row.source === 'family').sort((a, b) => b.ages - a.ages).slice(0, 3)
+      quickEmptyText: !hasRecipes ? '还没有菜谱，录一道或去「发现」看看吧' : !hasAnyQuick ? '家里还没有 20 分钟内的快手菜' : '都已经在' + data.mealType + '里了',
+      old: recipes.filter(row => row.last && row.source === 'family').sort((a, b) => b.ages - a.ages).slice(0, 3),
+      oldEmptyText: !hasRecipes ? '还没有菜谱，做过的菜会记在这里' : '还没有做过菜的记录，安排一餐试试'
     }
   },
   methods: {
     random() {
+      if (!this.ensureAuth(() => this.random())) return;
+      if (!store.get().recipes.length) return toast('家里还没有菜谱，先去录一道或去「发现」看看');
+      let count = 0;
       store.change(data => {
         const pool = data.recipes.slice(),
           chosen = [];
@@ -39,15 +48,18 @@ exports.index = {
           const remaining = pool.filter(row => !chosen.includes(row));
           chosen.push(remaining[Math.floor(Math.random() * remaining.length)])
         }
+        count = chosen.length;
         data.tonight = chosen.map(row => store.entry(row.id))
       });
-      this.refresh()
+      this.refresh();
+      toast('来了 ' + count + ' 道')
     },
     clear() {
       store.change(data => {
         data.tonight = []
       });
-      this.refresh()
+      this.refresh();
+      toast('清空了')
     },
     hideLast() {
       store.change(data => {
@@ -130,8 +142,9 @@ exports.recipes = {
       })
     },
     arrange() {
-      if (this.data.sum.count) navigate('confirm');
-      else toast('先点几道菜吧')
+      if (!this.data.sum.count) return toast('先点几道菜吧');
+      if (!this.ensureAuth(() => navigate('confirm'))) return;
+      navigate('confirm')
     }
   }
 }
@@ -164,6 +177,7 @@ exports.recipe = {
       this.refresh()
     },
     favorite() {
+      if (!this.ensureAuth(() => this.favorite())) return;
       const dish = store.byId(this.query.id);
       if (!dish) return;
       store.change(() => {

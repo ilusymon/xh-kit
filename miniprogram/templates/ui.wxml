@@ -139,7 +139,7 @@
         <text class="remove" bindtap="closeSheet">×</text>
       </view>
       <block wx:if="{{sheet==='pick'}}">
-        <input class="input mt8" value="{{filter}}" placeholder="搜菜名、食材或作者" bindinput="filterPick"/>
+        <input wx:if="{{pickHasRecipes}}" class="input mt8" value="{{filter}}" placeholder="搜菜名、食材或作者" bindinput="filterPick"/>
         <scroll-view scroll-y class="sheetScroll">
           <view wx:for="{{pickList}}" wx:key="id" class="row line" data-id="{{item.id}}" bindtap="pick">
             <template is="pic" data="{{r:item,size:76,radius:38}}"/>
@@ -149,7 +149,10 @@
             </view>
             <text class="blue">选择</text>
           </view>
-          <view wx:if="{{!pickList.length}}" class="empty muted">没有可选的菜</view>
+          <view wx:if="{{!pickList.length}}" class="emptySheet center">
+            <view class="small muted">{{pickEmptyText || '没有可选的菜'}}</view>
+            <button wx:if="{{!pickHasRecipes}}" class="btn ghost slim mt12" style="display:inline-flex" data-page="edit" bindtap="go">去录一道菜</button>
+          </view>
         </scroll-view>
       </block>
       <block wx:else>
@@ -160,6 +163,24 @@
           </view>
         </scroll-view>
       </block>
+    </view>
+  </view>
+</template>
+<template name="loginSheet">
+  <view wx:if="{{sheet==='login'}}" class="mask" bindtap="closeSheet">
+    <view class="sheet loginSheet" catchtap="noop">
+      <view class="between">
+        <view style="width:56rpx"/>
+        <view class="grip" style="margin:0"/>
+        <view class="remove" bindtap="closeSheet">×</view>
+      </view>
+      <view class="center loginHero">
+        <image class="loginLogo" src="/images/logo.png" mode="aspectFill"/>
+        <view class="loginTitle">登录星禾小灶</view>
+        <view class="small muted loginDesc">点菜、安排、收藏、发笔记都要先登录，随便看看不用</view>
+      </view>
+      <button class="btn loginBtn" loading="{{loggingIn}}" disabled="{{loggingIn}}" bindtap="confirmLogin">微信一键登录</button>
+      <view class="tiny muted center loginTerms">登录即表示同意《用户协议》和《隐私政策》</view>
     </view>
   </view>
 </template>

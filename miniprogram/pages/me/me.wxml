@@ -1,15 +1,41 @@
 <import src="../../templates/ui.wxml"/>
 <import src="../../templates/invite.wxml"/>
 <template is="nav" data="{{nav,title:'我的'}}"/>
-<view class="bottom">
-  <button class="btn slim" bindtap="login">微信登录</button>
-  <view wx:if="{{!ready}}" class="pad20">{{error || '正在读取家庭…'}}<button wx:if="{{error}}" bindtap="refresh">重试</button></view>
-  <view wx:elif="{{!household}}" class="pad20"><button class="btn" data-page="family" bindtap="go">创建家庭厨房</button></view>
-  <view wx:else class="pad20 row mt4">
-    <template is="avatar" data="{{user,size:120}}"/>
-    <view>
-      <view style="font-size:44rpx" class="bold">{{me}}</view>
+<view wx:if="{{!loggedIn}}" class="bottom">
+  <view class="guestHero center">
+    <view class="guestAvatar" bindtap="openLogin">
+      <image src="/images/user.svg"/>
+    </view>
+    <view class="guestLoginBtn" bindtap="openLogin">登录 / 注册</view>
+    <view class="small muted guestDesc">登录后才能点菜、安排今晚吃什么、收藏菜谱、发笔记</view>
+  </view>
+  <view class="panel list margin guestLinks">
+    <view class="between line" data-page="discover" bindtap="go">
+      <view>
+        <view class="bold">去发现看看</view>
+        <view class="small muted mt4">不登录也能逛，看看大家在做什么</view>
+      </view>
+      <text class="muted">›</text>
+    </view>
+  </view>
+</view>
+<view wx:else class="bottom">
+  <view wx:if="{{!ready && error}}" class="panel margin between mt8">
+    <view class="small muted grow">{{error}}</view>
+    <button class="btn slim ghost" bindtap="refresh">重试</button>
+  </view>
+  <view wx:if="{{household}}" class="pad20 row mt4">
+    <template is="avatar" data="{{user:user||soloUser,size:120}}"/>
+    <view class="grow">
+      <view style="font-size:44rpx" class="bold ell">{{me || soloName}}</view>
       <view class="small muted mt4">{{household.name}} · {{members.length}} 口人</view>
+    </view>
+  </view>
+  <view wx:else class="pad20 row mt4">
+    <template is="avatar" data="{{user:soloUser,size:120}}"/>
+    <view class="grow">
+      <view style="font-size:44rpx" class="bold ell">{{soloName}}</view>
+      <view class="small muted mt4">个人模式 · 自己用</view>
     </view>
   </view>
   <view class="stats card margin mt16">
@@ -23,26 +49,40 @@
     <text class="small muted">按做过次数</text>
   </view>
   <view class="panel margin ranks">
-    <view wx:for="{{top}}" wx:key="id" class="row rank" bindtap="go" data-page="recipe" data-id="{{item.id}}">
-      <text class="rankLabel ell">{{item.name}}</text>
-      <view class="rankTrack grow">
-        <view style="width:{{item.width}}%;background:{{item.color}}"/>
+    <block wx:if="{{top.length}}">
+      <view wx:for="{{top}}" wx:key="id" class="row rank" bindtap="go" data-page="recipe" data-id="{{item.id}}">
+        <text class="rankLabel ell">{{item.name}}</text>
+        <view class="rankTrack grow">
+          <view style="width:{{item.width}}%;background:{{item.color}}"/>
+        </view>
+        <text class="rankCount">{{item.made}}</text>
       </view>
-      <text class="rankCount">{{item.made}}</text>
-    </view>
+    </block>
+    <view wx:else class="emptyInline">还没做过菜，挑一道试试</view>
     <view class="tiny muted mt4">颜色是谁的拿手菜</view>
   </view>
-  <view class="section between" data-page="family" bindtap="go">
-    <text class="sectionName">家里人</text>
-    <text class="small link">管理 ›</text>
-  </view>
-  <view class="panel margin row household" data-page="family" bindtap="go">
-    <view wx:for="{{members}}" wx:key="user_id" class="center">
-      <template is="avatar" data="{{user:item.user,size:88}}"/>
-      <view class="small bold mt6">{{item.display_name}}{{item.self?'（我）':''}}</view>
-      <view class="tiny muted mt4">{{item.cooking_bio}}</view>
+  <block wx:if="{{!household}}">
+    <view class="section">
+      <text class="sectionName">家人</text>
     </view>
-  </view>
+    <view class="panel margin row gap8">
+      <view class="small muted grow" style="line-height:1.6">现在是个人模式，没有家人概念。想和家人一起用，随时能升级成家庭。</view>
+      <button class="btn slim ghost" style="flex-shrink:0" bindtap="openFamilyMode">升级成家庭</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="section between" data-page="family" bindtap="go">
+      <text class="sectionName">家里人</text>
+      <text class="small muted">管理 ›</text>
+    </view>
+    <view class="panel margin row household" data-page="family" bindtap="go">
+      <view wx:for="{{members}}" wx:key="user_id" class="center">
+        <template is="avatar" data="{{user:item.user,size:88}}"/>
+        <view class="small bold mt6">{{item.display_name}}{{item.self?'（我）':''}}</view>
+        <view class="tiny muted mt4">{{item.cooking_bio || ('拿手 ' + (item.recipeCount || 0) + ' 道')}}</view>
+      </view>
+    </view>
+  </block>
   <view class="panel list margin mt12">
     <view wx:for="{{links}}" wx:key="key" class="between line" data-key="{{item.key}}" bindtap="action">
       <view>
@@ -53,15 +93,58 @@
     </view>
   </view>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>
 <template is="inviteSheet" data="{{sheet,invitation}}"/>
+<view wx:if="{{sheet==='familyMode'}}" class="mask" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="grip"/>
+    <view class="between">
+      <text class="sectionName">开启家庭模式</text>
+      <text class="remove" bindtap="closeSheet">×</text>
+    </view>
+    <view class="small muted mt6">和家人一起点今晚吃什么、一起维护菜谱。</view>
+    <view class="row modeOpt" bindtap="goCreateFamily">
+      <view class="modeIcon">＋</view>
+      <view class="grow">
+        <view class="bold">创建一个家庭</view>
+        <view class="tiny muted mt4">给家庭起个名字，之后邀请家人加入</view>
+      </view>
+      <text class="muted">›</text>
+    </view>
+    <view class="row modeOpt" bindtap="openJoinFamily">
+      <view class="modeIcon">✓</view>
+      <view class="grow">
+        <view class="bold">输入邀请码加入</view>
+        <view class="tiny muted mt4">家人已经在用，加入他们的家庭</view>
+      </view>
+      <text class="muted">›</text>
+    </view>
+  </view>
+</view>
+<view wx:if="{{sheet==='joinFamily'}}" class="mask" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="grip"/>
+    <view class="between">
+      <text class="sectionName">输入邀请码</text>
+      <text class="remove" bindtap="closeSheet">×</text>
+    </view>
+    <view class="small muted mt6" style="line-height:1.5">家人分享给你的邀请卡片里有邀请码，也可以直接点微信里的卡片加入。</view>
+    <input class="input mt12 center" placeholder="粘贴邀请码" value="{{inviteCode}}" bindinput="inputInviteCode" bindconfirm="submitJoinCode"/>
+    <button class="btn mt16" bindtap="submitJoinCode">加入</button>
+  </view>
+</view>
 <view wx:if="{{sheet==='pantry'}}" class="mask" bindtap="closeSheet">
   <view class="sheet" catchtap="noop">
     <view class="grip"/>
-    <view class="sectionName">厨房常备 · {{pantry.length}} 样</view>
+    <view class="between">
+      <text class="sectionName">厨房常备 · {{pantry.length}} 样</text>
+      <text class="remove" bindtap="closeSheet">×</text>
+    </view>
     <view class="small muted mt8">这些家里一直有，买菜清单里不算。哪样用完了点一下拿掉，下次就会进清单。</view>
-    <view class="chips mt12">
+    <view wx:if="{{pantry.length}}" class="chips mt12">
       <view wx:for="{{pantry}}" wx:key="*this" class="chip on" bindtap="removePantry" data-name="{{item}}">{{item}} ×</view>
     </view>
+    <view wx:else class="emptyInline">还没有常备食材，在下面加一样吧</view>
     <view class="row mt12">
       <input class="input grow" placeholder="再加一样，比如 花椒" value="{{pantryName}}" bindinput="inputPantry" bindconfirm="addPantry"/>
       <button class="btn slim dark" bindtap="addPantry">加上</button>

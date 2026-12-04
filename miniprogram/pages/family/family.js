@@ -1,10 +1,16 @@
+const store = require('../../model/store')
 const page = require('../../shared/page')
 const {toast} = page
+const {refreshHousehold} = require('../../shared/household')
+
 Page(page('family', {
-  initial: {household: null, ready: false, familyName: '', displayName: ''},
+  initial: {household: null, ready: false, familyName: '', displayName: '', cookCount: 0},
   methods: {
     ...require('../../shared/invite'),
-    refresh: require('../../shared/household').refreshHousehold,
+    async refresh() {
+      await refreshHousehold.call(this)
+      this.setData({cookCount: store.get().cookCount})
+    },
     async switchHome(event) {
       const home = this.data.homes[Number(event.detail.value)]
       if (!home || home.id === this.data.household?.id || this.switching) return
@@ -20,6 +26,7 @@ Page(page('family', {
     input(event) { this.setData({[event.currentTarget.dataset.field]: event.detail.value}) },
     async create() {
       if (this.data.saving) return
+      if (!this.ensureAuth()) return
       const name = this.data.familyName.trim(), display_name = this.data.displayName.trim()
       if (!name || !display_name) return toast('请填写家庭名和称呼')
       this.setData({saving: true})
@@ -27,6 +34,7 @@ Page(page('family', {
         const {data} = await getApp().api.request({path: '/households', method: 'POST', data: {name, display_name}})
         this.setData({household: data})
         await this.refresh()
+        toast('创建好了')
       } catch (error) { toast(error.message) }
       finally { this.setData({saving: false}) }
     }

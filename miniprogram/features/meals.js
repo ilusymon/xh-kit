@@ -31,12 +31,15 @@ exports.confirm = {
       this.refresh()
     },
     addDish() {
+      if (!this.ensureAuth(() => this.addDish())) return;
       this.openPick(candidates(store.get().tonight), id => {
         store.change(data => store.toggle(data.tonight, id));
-        this.refresh()
+        this.refresh();
+        toast('加上了')
       })
     },
     submit() {
+      if (!this.ensureAuth(() => this.submit())) return;
       const id = store.confirm();
       if (id) navigate('success', {
         id
@@ -119,6 +122,7 @@ exports.menu = {
       this.refresh()
     },
     changeDish(event) {
+      if (!this.ensureAuth(() => this.changeDish(event))) return;
       const arr = activeArrangement(this),
         previous = dataOf(event).id;
       if (!arr || arr.completed) return
@@ -134,6 +138,7 @@ exports.menu = {
       }, previous ? '换一道菜' : '挑一道菜')
     },
     finish() {
+      if (!this.ensureAuth(() => this.finish())) return;
       const arr = this.data.arr,
         left = this.data.sh.left;
       if (!arr || arr.completed) return toast('这顿已经吃完啦')
@@ -188,12 +193,14 @@ exports.shop = {
   },
   methods: {
     adjust(event) {
+      if (!this.ensureAuth()) return;
       store.change(data => {
         data.diners = Math.min(12, Math.max(1, data.diners + Number(dataOf(event).delta)))
       });
       this.refresh()
     },
     check(event) {
+      if (!this.ensureAuth()) return;
       const {
         key
       } = dataOf(event);
@@ -203,6 +210,7 @@ exports.shop = {
       this.refresh()
     },
     pantry(event) {
+      if (!this.ensureAuth()) return;
       const {
         name
       } = dataOf(event);
@@ -222,6 +230,7 @@ exports.shop = {
       })
     },
     addExtra() {
+      if (!this.ensureAuth(() => this.addExtra())) return;
       const name = this.data.extra.trim();
       if (!name) return;
       if (this.data.sh.extras.concat(this.data.sh.need).some(row => row.name === name)) return toast('清单里已经有了');
@@ -231,9 +240,11 @@ exports.shop = {
       this.setData({
         extra: ''
       });
-      this.refresh()
+      this.refresh();
+      toast('加上了 ' + name)
     },
     removeExtra(event) {
+      if (!this.ensureAuth()) return;
       const {
         name
       } = dataOf(event);
@@ -257,6 +268,7 @@ exports.shop = {
       }
     },
     share() {
+      if (!this.ensureAuth()) return;
       this.setData({
         sheet: 'share'
       })

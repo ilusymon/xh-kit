@@ -20,4 +20,9 @@
     <button class="btn" data-page="recipes" bindtap="go">继续安排</button>
   </view>
 </view>
-<template wx:else is="empty" data="{{title:'没找到这份安排'}}"/>
+<block wx:else>
+  <template is="empty" data="{{title:'没找到这份安排',desc:'看看其他已安排的餐次'}}"/>
+  <view class="actions">
+    <button class="btn" data-page="schedule" bindtap="go">查看所有安排</button>
+  </view>
+</block>

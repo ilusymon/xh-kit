@@ -1,6 +1,12 @@
 <import src="../../templates/ui.wxml"/>
 <template is="nav" data="{{nav,back:true,title:'晒一晒'}}"/>
-<view class="withFoot">
+<view wx:if="{{!loggedIn}}">
+  <template is="empty" data="{{title:'还没登录',desc:'登录后就能把做好的饭菜晒出来'}}"/>
+  <view class="actions">
+    <button class="btn" bindtap="openLogin">微信一键登录</button>
+  </view>
+</view>
+<view wx:else class="withFoot">
   <view class="pad mt8 small muted">{{fromOrder?'今晚做的菜排在前面':'选一张照片'}}（可拍照或从相册选）</view>
   <scroll-view scroll-x class="mt8 horizontal">
     <view class="strip photoStrip">
@@ -29,13 +35,15 @@
         <view wx:for="{{recipes}}" wx:key="id" class="chip {{rid===item.id?'on':''}}" data-id="{{item.id}}" bindtap="attach">{{item.name}}</view>
       </view>
     </scroll-view>
+    <view wx:if="{{!recipes.length}}" class="tiny muted mt6">家里还没有菜谱，可以先直接晒图</view>
     <view class="small bold divider mt16">频道</view>
     <view class="chips mt8">
       <view wx:for="{{channels}}" wx:key="name" class="chip {{item.on?'on':''}}" data-name="{{item.name}}" bindtap="tag">#{{item.name}}</view>
     </view>
-    <view class="small muted divider mt16">以「{{me}} · 林家」的身份发布</view>
+    <view class="small muted divider mt16">以「{{identityLabel}}」的身份发布</view>
   </view>
   <view class="footer">
     <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="publish">发布笔记</button>
   </view>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

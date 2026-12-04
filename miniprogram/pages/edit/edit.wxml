@@ -1,5 +1,12 @@
 <import src="../../templates/ui.wxml"/>
-<view class="withFoot">
+<view wx:if="{{!loggedIn}}">
+  <template is="nav" data="{{nav,back:true,title:'录一道家里的菜'}}"/>
+  <template is="empty" data="{{title:'还没登录',desc:'登录后才能录入和编辑菜谱'}}"/>
+  <view class="actions">
+    <button class="btn" bindtap="openLogin">微信一键登录</button>
+  </view>
+</view>
+<view wx:else class="withFoot">
   <template is="nav" data="{{nav,back:true,title:orig?'编辑 '+orig.name:'录一道家里的菜'}}"/>
   <view class="pad">
     <view class="row intro">
@@ -91,4 +98,5 @@
     <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="saveRecipe">{{orig?'保存修改':'存进菜谱'}}</button>
   </view>
 </view>
-<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,photoOptions}}"/>
+<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText,photoOptions}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

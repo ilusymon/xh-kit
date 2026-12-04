@@ -1,10 +1,26 @@
-<view class="pad20">
-  <view wx:if="{{invitation}}" class="sectionName">{{invitation.inviter_name}}邀请你加入「{{invitation.household_name}}」</view>
-  <view wx:else class="small muted">{{error || '正在读取邀请…'}}</view>
-  <block wx:if="{{invitation}}">
-    <input class="input mt12" placeholder="家人怎么称呼你" maxlength="128" value="{{displayName}}" bindinput="inputName"/>
-    <button class="btn mt12" bindtap="join" loading="{{joining}}" disabled="{{joining || !displayName}}">确认加入家庭</button>
-    <view wx:if="{{error}}" class="small muted">{{error}}</view>
-  </block>
-  <button wx:if="{{error && !invitation}}" bindtap="load">重新读取</button>
+<import src="../../templates/ui.wxml"/>
+<template is="nav" data="{{nav,back:true,title:'加入家庭'}}"/>
+<view wx:if="{{!loggedIn}}">
+  <template is="empty" data="{{title:'登录后加入家庭',desc:'先完成微信登录，再确认家庭称呼加入'}}"/>
+  <view class="actions">
+    <button class="btn" loading="{{loggingIn}}" disabled="{{loggingIn}}" bindtap="loginAndLoad">微信一键登录</button>
+  </view>
 </view>
+<view wx:elif="{{invitation}}" class="bottom">
+  <view class="card margin mt12">
+    <view class="sectionName">{{invitation.inviter_name}}邀请你加入「{{invitation.household_name}}」</view>
+    <view class="small muted mt6">加入后就能一起点今晚吃什么、一起维护家里的菜谱。</view>
+    <view class="label">家人怎么称呼你</view>
+    <input class="input" placeholder="比如 妈妈、爸爸、小雨" maxlength="128" value="{{displayName}}" bindinput="inputName"/>
+    <button class="btn mt16" bindtap="join" loading="{{joining}}" disabled="{{joining || !displayName}}">确认加入家庭</button>
+    <view wx:if="{{error}}" class="small orange mt8">{{error}}</view>
+  </view>
+</view>
+<view wx:elif="{{error}}">
+  <template is="empty" data="{{title:'邀请暂时不可用',desc:error}}"/>
+  <view class="actions">
+    <button class="btn ghost" bindtap="goHome">回首页逛逛</button>
+    <button class="btn" bindtap="load">重新读取</button>
+  </view>
+</view>
+<view wx:else class="pad20 small muted mt12">正在读取邀请…</view>

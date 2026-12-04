@@ -30,3 +30,4 @@
 <view wx:if="{{selected.length}}" class="footer">
   <button class="btn" bindtap="shop">查看采购清单 · {{selected.length}} 餐</button>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>

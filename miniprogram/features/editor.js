@@ -3,7 +3,8 @@ const {
   dataOf,
   toast,
   ask,
-  navigate
+  navigate,
+  accountContext
 } = require('../shared/page')
 const step = () => ({
   t: '',
@@ -11,9 +12,9 @@ const step = () => ({
   min: 5,
   tip: ''
 })
-const blank = name => ({
+const blank = (name, who) => ({
   name: name || '',
-  who: store.seed.app.me,
+  who: who || store.actor(),
   cat: '荤菜',
   level: '简单',
   base: 3,
@@ -55,16 +56,28 @@ const example = {
     tip: '收汁时多翻几下，别糊底。'
   }]
 }
+
+function resolveMembers(data, currentWho) {
+  const app = typeof getApp === 'function' ? getApp() : null
+  const realMembers = app && app.account && Array.isArray(app.account.members) ? app.account.members : []
+  const names = realMembers.length
+    ? realMembers.map(m => m.display_name)
+    : data.demo
+      ? store.seed.members.map(m => m.name)
+      : [store.actor()]
+  if (currentWho && !names.includes(currentWho)) names.push(currentWho)
+  return [...new Set(names.filter(Boolean))].map(name => store.avatar(name))
+}
+
 exports.edit = {
   start(query) {
     const orig = store.byId(query.id);
-    this.form = orig ? store.clone(orig) : blank(query.name);
+    this.form = orig ? store.clone(orig) : blank(query.name, query.who);
     this.setData({
       orig: orig ? {
         id: orig.id,
         name: orig.name
       } : null,
-      members: store.seed.members.map(member => store.avatar(member.name)),
       heats: store.seed.enums.heats.map(label => ({
         label,
         color: store.colors[label][0],
@@ -73,10 +86,12 @@ exports.edit = {
       }))
     })
   },
-  read() {
-    const form = this.form;
+  read(data, ctx = accountContext()) {
+    const form = this.form || blank('', ctx.me);
+    this.form = form;
     return {
       form,
+      members: resolveMembers(data, form.who),
       preview: store.recipeView(form, form.base),
       written: form.steps.filter(item => item.t.trim()).length
     }
@@ -151,6 +166,7 @@ exports.edit = {
     },
     async saveRecipe() {
       if (this.saving || this.data.uploading) return;
+      if (!this.ensureAuth(() => this.saveRecipe())) return;
       const form = store.clone(this.form),
         orig = this.data.orig;
       form.name = form.name.trim();
@@ -172,7 +188,7 @@ exports.edit = {
         id: store.uid('u'),
         source: 'family',
         from: '',
-        createdBy: store.seed.app.me,
+        createdBy: store.actor(),
         made: 0,
         last: null,
         fav: false
@@ -182,6 +198,7 @@ exports.edit = {
         if (pos < 0) data.recipes.unshift(form);
         else data.recipes.splice(pos, 1, form)
       });
+      toast(orig ? '改好了' : '存进家里菜谱 · ' + form.cat);
       navigate('recipe', {
         id: form.id
       }, true)

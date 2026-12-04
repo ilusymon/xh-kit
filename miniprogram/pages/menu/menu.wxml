@@ -50,7 +50,7 @@
     </view>
   </block>
   <block wx:else>
-    <template is="empty" data="{{title:'清单空了',desc:'再加几道喜欢的菜吧'}}"/>
+    <template is="empty" data="{{title:'清单空了',desc:'换菜把这几道都挪走了，再加几道吧'}}"/>
     <view class="actions">
       <button class="btn" bindtap="changeDish">加一道</button>
     </view>
@@ -62,7 +62,8 @@
     <button class="btn" data-page="schedule" bindtap="go">回安排列表</button>
   </view>
 </block>
-<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList}}"/>
+<template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>
 <view wx:if="{{sheet==='record'}}" class="mask" bindtap="closeRecord">
   <view class="sheet" catchtap="noop">
     <view class="grip"/>
@@ -81,7 +82,7 @@
         <image src="/images/logo.png"/>星禾小灶</view>
       <view class="bold mt4 ell">{{arr.mealType}}吃了{{arr.names}}</view>
       <view class="previewCard">
-        <view class="between small bold">林家 · {{arr.mealType}}吃了
+        <view class="between small bold">{{familyLabel}} · {{arr.mealType}}吃了
           <text class="tiny muted">{{arr.dateText}}</text>
         </view>
         <view class="minirow mt8">

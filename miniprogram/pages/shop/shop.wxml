@@ -21,7 +21,7 @@
     <view class="small muted">{{source}} · {{rows.length}} 道 · 用量按 {{diners}} 个人吃来算</view>
     <view>
       <text class="huge {{sh.left?'':'blue'}}">{{sh.left}}</text>
-      <text class="muted"> {{sh.left?'样还没买 · 共 '+sh.total+' 样':'样没买，'+sh.total+' 样都齐了'}}</text>
+      <text class="muted"> {{!sh.total?'样要买 · 食材都在常备里了':sh.left?'样还没买 · 共 '+sh.total+' 样':'样没买，'+sh.total+' 样都齐了'}}</text>
     </view>
     <view class="track">
       <view style="width:{{sh.total?sh.done/sh.total*100:100}}%"/>
@@ -101,7 +101,7 @@
         <image src="/images/logo.png"/>星禾小灶</view>
       <view class="bold mt6">{{shareTitle}}</view>
       <view class="previewCard">
-        <view class="between small bold">林家 · 买菜单
+        <view class="between small bold">{{familyLabel}} · 买菜单
           <text class="tiny muted">{{today}}</text>
         </view>
         <view class="ribbon"/>
@@ -116,3 +116,4 @@
     <button class="btn" bindtap="send">发到微信群</button>
   </view>
 </view>
+<template is="loginSheet" data="{{sheet,loggingIn}}"/>
