@@ -24,7 +24,9 @@ func (h Handler) Register(private *gin.RouterGroup) {
 	homes.GET("", h.list)
 	homes.POST("", h.create)
 	homes.GET("/:household_id", h.get)
+	homes.DELETE("/:household_id", h.dissolve)
 	homes.GET("/:household_id/members", h.members)
+	homes.DELETE("/:household_id/members/current", h.leave)
 	homes.GET("/:household_id/members/:user_id", h.member)
 	homes.PUT("/:household_id/selection", h.selectHousehold)
 	homes.POST("/:household_id/invites", h.createInvite)
@@ -136,6 +138,30 @@ func (h Handler) selectHousehold(c *gin.Context) {
 		return
 	}
 	api.OK(c, "成功", gin.H{"id": id})
+}
+
+func (h Handler) leave(c *gin.Context) {
+	id, ok := api.PathID(c, "household_id", "家庭 ID 格式无效")
+	if !ok {
+		return
+	}
+	if err := h.service.leave(c.Request.Context(), id, api.UserID(c)); err != nil {
+		api.FailError(c, err)
+		return
+	}
+	api.OK(c, "已退出家庭", nil)
+}
+
+func (h Handler) dissolve(c *gin.Context) {
+	id, ok := api.PathID(c, "household_id", "家庭 ID 格式无效")
+	if !ok {
+		return
+	}
+	if err := h.service.dissolve(c.Request.Context(), id, api.UserID(c)); err != nil {
+		api.FailError(c, err)
+		return
+	}
+	api.OK(c, "已解散家庭", nil)
 }
 
 func (h Handler) createInvite(c *gin.Context) {

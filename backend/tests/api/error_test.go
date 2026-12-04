@@ -26,6 +26,8 @@ func TestSemanticErrorResponses(t *testing.T) {
 	}{
 		{"unauthenticated", apperr.ErrUnauthenticated, 401, "UNAUTHENTICATED", nil},
 		{"forbidden", apperr.ErrForbidden, 403, "HOUSEHOLD_FORBIDDEN", nil},
+		{"owner required", apperr.ErrOwnerRequired, 403, "HOUSEHOLD_OWNER_REQUIRED", nil},
+		{"owner cannot leave", apperr.ErrOwnerCannotLeave, 409, "HOUSEHOLD_OWNER_CANNOT_LEAVE", nil},
 		{"not found", apperr.ErrNotFound, 404, "RESOURCE_NOT_FOUND", nil},
 		{"invalid invite", apperr.ErrInviteInvalid, 410, "INVITE_INVALID", nil},
 		{"validation", &apperr.ValidationError{Field: "code", Reason: "微信登录凭据已失效，请重新登录"}, 400, "VALIDATION_ERROR",

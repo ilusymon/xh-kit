@@ -7,10 +7,12 @@ import (
 )
 
 var (
-	ErrNotFound        = errors.New("resource not found")
-	ErrForbidden       = errors.New("no active household membership")
-	ErrUnauthenticated = errors.New("no active session")
-	ErrInviteInvalid   = errors.New("invitation is no longer valid")
+	ErrNotFound         = errors.New("resource not found")
+	ErrForbidden        = errors.New("no active household membership")
+	ErrUnauthenticated  = errors.New("no active session")
+	ErrInviteInvalid    = errors.New("invitation is no longer valid")
+	ErrOwnerRequired    = errors.New("household owner is required")
+	ErrOwnerCannotLeave = errors.New("household owner cannot leave without dissolving")
 )
 
 // ValidationError identifies a field and a reason that is safe to show to the user.

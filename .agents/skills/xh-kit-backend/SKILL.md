@@ -91,7 +91,7 @@ Go 路由装配位于 `backend/internal/router/`，公共 HTTP 实现位于 `bac
 ## HTTP 与 REST 契约
 
 - 路径以 `/api/v1` 开头，集合使用小写复数资源名词，资源 ID 放路径，筛选和分页放查询串。GET 查询、POST 创建、PUT 完整替换或设置单例子资源、PATCH 部分更新、DELETE 删除。家庭私有资源从 `/households/{household_id}` 进入。
-- 会话使用 `POST /sessions` 与 `GET /sessions/current`。邀请使用 `POST /households/{household_id}/invites`、`GET /invites/{token}`，接受邀请使用 `POST /invites/{token}/memberships`。选择家庭和确认图片分别使用 `PUT /households/{household_id}/selection`、`PUT /images/{id}/completion`。
+- 会话使用 `POST /sessions` 与 `GET /sessions/current`。邀请使用 `POST /households/{household_id}/invites`、`GET /invites/{token}`，接受邀请使用 `POST /invites/{token}/memberships`。选择家庭、退出家庭、解散家庭和确认图片分别使用 `PUT /households/{household_id}/selection`、`DELETE /households/{household_id}/members/current`、`DELETE /households/{household_id}`、`PUT /images/{id}/completion`。
 - 原 `GET /session`、`POST /invites/preview`、`POST /invites/join` 作为 v1 兼容别名。新调用使用资源路径。变更已有路径、字段和语义时按 R01 处理兼容，并同步需求契约、请求/响应样例、服务端、小程序调用和受影响测试。
 - 公共包 `internal/api` 提供 `BindJSON`、`PathID`、`PageBounds`、`CursorPage`、`OK`、`Created`、`Fail`、`FailError` 和 `Page`。绑定失败或调用 `Fail`、`FailError` 后立即返回。新增公共错误码时在 `response.go` 定义 HTTP 状态及公开提示，同步 R01。
 - 用户身份来自认证会话。家庭 service 通过 `household.WithMember` 在同一事务中锁定有效成员，再按已校验的家庭 ID 访问资源。其他家庭资源领域复用这一公开权限入口及 `apperr.ErrForbidden`、`apperr.ErrNotFound`。本家路径下的外家资源返回 404，失效成员返回 403。创建家庭和接受邀请通过用户行锁串行化，重试沿用既有业务结果。

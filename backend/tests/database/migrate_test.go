@@ -104,7 +104,7 @@ func TestMigrateMySQL(t *testing.T) {
 	if err := target.QueryRow("SELECT COUNT(*) FROM ingredient").Scan(&count); err != nil || count != 17 {
 		t.Fatalf("baseline dictionary: count=%d err=%v", count, err)
 	}
-	if err := target.QueryRow("SELECT version, dirty FROM schema_migrations").Scan(&version, &dirty); err != nil || version != 5 || dirty {
+	if err := target.QueryRow("SELECT version, dirty FROM schema_migrations").Scan(&version, &dirty); err != nil || version != 6 || dirty {
 		t.Fatalf("migration state: version=%d dirty=%v err=%v", version, dirty, err)
 	}
 	failing := t.TempDir()
@@ -121,15 +121,15 @@ func TestMigrateMySQL(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(failing, "000006_failure.up.sql"), []byte("CREATE TABLE migration_probe (id INT); INSERT INTO migration_probe VALUES (1); INSERT INTO nonexistent_migration_table VALUES (1);"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(failing, "000007_failure.up.sql"), []byte("CREATE TABLE migration_probe (id INT); INSERT INTO migration_probe VALUES (1); INSERT INTO nonexistent_migration_table VALUES (1);"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err := database.Migrate(ctx, cfg.FormatDSN(), failing); err == nil {
 		t.Fatal("expected failed SQL to stop migration")
 	}
 	var dirtyErr migrate.ErrDirty
-	if err := database.Migrate(ctx, cfg.FormatDSN(), failing); !errors.As(err, &dirtyErr) || dirtyErr.Version != 6 {
-		t.Fatalf("expected dirty version 6 to block retry: %v", err)
+	if err := database.Migrate(ctx, cfg.FormatDSN(), failing); !errors.As(err, &dirtyErr) || dirtyErr.Version != 7 {
+		t.Fatalf("expected dirty version 7 to block retry: %v", err)
 	}
 	if err := target.QueryRow("SELECT COUNT(*) FROM migration_probe").Scan(&count); err != nil || count != 1 {
 		t.Fatalf("failed migration was replayed: count=%d err=%v", count, err)

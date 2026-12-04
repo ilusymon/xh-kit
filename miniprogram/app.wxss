@@ -290,6 +290,13 @@ image {
   color: #C9430E
 }
 
+.btn.danger {
+  background: #fff;
+  border: 2rpx solid #F3C6B6;
+  color: #C9430E;
+  font-weight: 700
+}
+
 .btn.slim {
   min-height: 68rpx;
   font-size: 26rpx;

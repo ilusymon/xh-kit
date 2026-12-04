@@ -12,11 +12,13 @@ import (
 	"xh_kit/backend/internal/token"
 )
 
+const ownerIDExpr = "COALESCE(CAST(h.owner_id AS CHAR),'')"
+
 func firstHousehold(ctx context.Context, tx *sqlx.Tx, user string) (*Household, error) {
 	var h Household
-	err := tx.GetContext(ctx, &h, `SELECT h.id,h.name FROM household h JOIN household_member m ON m.household_id=h.id
+	err := tx.GetContext(ctx, &h, `SELECT h.id,h.name,`+ownerIDExpr+` AS owner_id FROM household h JOIN household_member m ON m.household_id=h.id
  LEFT JOIN household_selection hs ON hs.user_id=m.user_id AND hs.household_id=h.id
- WHERE m.user_id=? AND m.left_at IS NULL ORDER BY (hs.user_id IS NOT NULL) DESC,h.id LIMIT 1`, user)
+ WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL ORDER BY (hs.user_id IS NOT NULL) DESC,h.id LIMIT 1`, user)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -38,7 +40,7 @@ func lockUser(ctx context.Context, tx *sqlx.Tx, user string) error {
 }
 
 func insertHousehold(ctx context.Context, tx *sqlx.Tx, user, name, display string) (*Household, error) {
-	res, err := tx.ExecContext(ctx, "INSERT INTO household(name) VALUES(?)", name)
+	res, err := tx.ExecContext(ctx, "INSERT INTO household(name,owner_id) VALUES(?,?)", name, user)
 	if err != nil {
 		return nil, err
 	}
@@ -46,8 +48,11 @@ func insertHousehold(ctx context.Context, tx *sqlx.Tx, user, name, display strin
 	if err != nil {
 		return nil, err
 	}
-	h := Household{Summary: Summary{ID: strconv.FormatInt(id, 10), Name: name}}
+	h := Household{Summary: Summary{ID: strconv.FormatInt(id, 10), Name: name, OwnerID: user}}
 	if err := insertMember(ctx, tx, h.ID, user, display); err != nil {
+		return nil, err
+	}
+	if err := saveSelection(ctx, tx, h.ID, user); err != nil {
 		return nil, err
 	}
 	_, err = tx.ExecContext(ctx, "INSERT INTO household_pantry(household_id,ingredient_id) SELECT ?,id FROM ingredient WHERE default_pantry=1", id)
@@ -59,19 +64,21 @@ func insertHousehold(ctx context.Context, tx *sqlx.Tx, user, name, display strin
 
 func listHouseholds(ctx context.Context, db *sqlx.DB, user, after string, limit int) ([]Summary, error) {
 	var rows []Summary
-	err := db.SelectContext(ctx, &rows, `SELECT h.id,h.name FROM household h JOIN household_member m ON m.household_id=h.id
- WHERE m.user_id=? AND m.left_at IS NULL AND h.id>? ORDER BY h.id LIMIT ?`, user, after, limit)
+	err := db.SelectContext(ctx, &rows, `SELECT h.id,h.name,`+ownerIDExpr+` AS owner_id FROM household h JOIN household_member m ON m.household_id=h.id
+ WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL AND h.id>? ORDER BY h.id LIMIT ?`, user, after, limit)
 	return rows, err
 }
 
 func lockMembership(ctx context.Context, tx *sqlx.Tx, id, user string) error {
 	var member string
-	return tx.GetContext(ctx, &member, "SELECT user_id FROM household_member WHERE household_id=? AND user_id=? AND left_at IS NULL FOR SHARE", id, user)
+	return tx.GetContext(ctx, &member, `SELECT m.user_id FROM household_member m JOIN household h ON h.id=m.household_id
+ WHERE m.household_id=? AND m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL FOR SHARE`, id, user)
 }
 
 func readHousehold(ctx context.Context, tx *sqlx.Tx, id string) (Household, error) {
 	h := Household{Summary: Summary{ID: id}}
-	if err := tx.GetContext(ctx, &h.Name, "SELECT name FROM household WHERE id=?", id); err != nil {
+	if err := tx.QueryRowContext(ctx, "SELECT h.name,"+ownerIDExpr+" AS owner_id FROM household h WHERE h.id=? AND h.dissolved_at IS NULL", id).
+		Scan(&h.Name, &h.OwnerID); err != nil {
 		return Household{}, err
 	}
 	err := loadPantry(ctx, tx, &h)
@@ -80,15 +87,17 @@ func readHousehold(ctx context.Context, tx *sqlx.Tx, id string) (Household, erro
 
 func readMember(ctx context.Context, tx *sqlx.Tx, id, user string) (Member, error) {
 	var m Member
-	err := tx.GetContext(ctx, &m, `SELECT user_id,display_name,cooking_bio FROM household_member
- WHERE household_id=? AND user_id=? AND left_at IS NULL`, id, user)
+	err := tx.GetContext(ctx, &m, `SELECT m.user_id,m.display_name,m.cooking_bio,(`+ownerIDExpr+`=CAST(m.user_id AS CHAR)) AS is_owner
+ FROM household_member m JOIN household h ON h.id=m.household_id
+ WHERE m.household_id=? AND m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL`, id, user)
 	return m, err
 }
 
 func listMembers(ctx context.Context, tx *sqlx.Tx, id, after string, limit int) ([]Member, error) {
 	var rows []Member
-	err := tx.SelectContext(ctx, &rows, `SELECT user_id,display_name,cooking_bio FROM household_member
- WHERE household_id=? AND left_at IS NULL AND user_id>? ORDER BY user_id LIMIT ?`, id, after, limit)
+	err := tx.SelectContext(ctx, &rows, `SELECT m.user_id,m.display_name,m.cooking_bio,(`+ownerIDExpr+`=CAST(m.user_id AS CHAR)) AS is_owner
+ FROM household_member m JOIN household h ON h.id=m.household_id
+ WHERE m.household_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL AND m.user_id>? ORDER BY m.user_id LIMIT ?`, id, after, limit)
 	return rows, err
 }
 
@@ -103,14 +112,59 @@ func insertInvite(ctx context.Context, tx *sqlx.Tx, id, user, value string, expi
 	return err
 }
 
+func lockInviteHousehold(ctx context.Context, tx *sqlx.Tx, value string) error {
+	var id string
+	if err := tx.GetContext(ctx, &id, "SELECT household_id FROM household_invite WHERE token_hash=?", token.Digest(value)); err != nil {
+		return err
+	}
+	return tx.GetContext(ctx, &id, "SELECT id FROM household WHERE id=? AND dissolved_at IS NULL FOR SHARE", id)
+}
+
 func findInvite(ctx context.Context, q sqlx.QueryerContext, value string) (Invitation, error) {
 	var inv Invitation
 	err := sqlx.GetContext(ctx, q, &inv, `SELECT h.id AS household_id,h.name AS household_name,m.display_name AS inviter_name,i.expires_at
  FROM household_invite i JOIN household h ON h.id=i.household_id
  JOIN household_member m ON m.household_id=i.household_id AND m.user_id=i.invited_by
- WHERE i.token_hash=? AND i.expires_at>UTC_TIMESTAMP(6) AND i.revoked_at IS NULL AND m.left_at IS NULL FOR SHARE`, token.Digest(value))
+ WHERE i.token_hash=? AND i.expires_at>UTC_TIMESTAMP(6) AND i.revoked_at IS NULL AND m.left_at IS NULL AND h.dissolved_at IS NULL FOR SHARE`, token.Digest(value))
 
 	return inv, err
+}
+
+func lockHouseholdMemberForWrite(ctx context.Context, tx *sqlx.Tx, id, user string) (string, error) {
+	var ownerID string
+	if err := tx.GetContext(ctx, &ownerID, "SELECT "+ownerIDExpr+" AS owner_id FROM household h WHERE h.id=? AND h.dissolved_at IS NULL FOR UPDATE", id); err != nil {
+		return "", err
+	}
+	var member string
+	if err := tx.GetContext(ctx, &member, "SELECT user_id FROM household_member WHERE household_id=? AND user_id=? AND left_at IS NULL FOR UPDATE", id, user); err != nil {
+		return "", err
+	}
+	return ownerID, nil
+}
+
+func markMemberLeft(ctx context.Context, tx *sqlx.Tx, id, user string) error {
+	if _, err := tx.ExecContext(ctx, "UPDATE household_member SET left_at=GREATEST(UTC_TIMESTAMP(6),joined_at) WHERE household_id=? AND user_id=? AND left_at IS NULL", id, user); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "UPDATE household_invite SET revoked_at=GREATEST(UTC_TIMESTAMP(6),created_at) WHERE household_id=? AND invited_by=? AND revoked_at IS NULL", id, user); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, "DELETE FROM household_selection WHERE user_id=? AND household_id=?", user, id)
+	return err
+}
+
+func markHouseholdDissolved(ctx context.Context, tx *sqlx.Tx, id string) error {
+	if _, err := tx.ExecContext(ctx, "UPDATE household SET dissolved_at=GREATEST(UTC_TIMESTAMP(6),created_at) WHERE id=? AND dissolved_at IS NULL", id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "UPDATE household_member SET left_at=GREATEST(UTC_TIMESTAMP(6),joined_at) WHERE household_id=? AND left_at IS NULL", id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "UPDATE household_invite SET revoked_at=GREATEST(UTC_TIMESTAMP(6),created_at) WHERE household_id=? AND revoked_at IS NULL", id); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, "DELETE FROM household_selection WHERE household_id=?", id)
+	return err
 }
 
 func membershipStatus(ctx context.Context, tx *sqlx.Tx, id, user string) (bool, error) {

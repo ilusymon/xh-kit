@@ -33,16 +33,18 @@ func Page[T any](items []T, nextCursor *string) gin.H {
 type ErrorCode string
 
 const (
-	ValidationError     ErrorCode = "VALIDATION_ERROR"
-	Unauthenticated     ErrorCode = "UNAUTHENTICATED"
-	HouseholdForbidden  ErrorCode = "HOUSEHOLD_FORBIDDEN"
-	ResourceNotFound    ErrorCode = "RESOURCE_NOT_FOUND"
-	RevisionConflict    ErrorCode = "REVISION_CONFLICT"
-	IdempotencyConflict ErrorCode = "IDEMPOTENCY_CONFLICT"
-	EmptyDraft          ErrorCode = "EMPTY_DRAFT"
-	RecipeNameTaken     ErrorCode = "RECIPE_NAME_TAKEN"
-	InviteInvalid       ErrorCode = "INVITE_INVALID"
-	InternalError       ErrorCode = "INTERNAL_ERROR"
+	ValidationError           ErrorCode = "VALIDATION_ERROR"
+	Unauthenticated           ErrorCode = "UNAUTHENTICATED"
+	HouseholdForbidden        ErrorCode = "HOUSEHOLD_FORBIDDEN"
+	HouseholdOwnerRequired    ErrorCode = "HOUSEHOLD_OWNER_REQUIRED"
+	HouseholdOwnerCannotLeave ErrorCode = "HOUSEHOLD_OWNER_CANNOT_LEAVE"
+	ResourceNotFound          ErrorCode = "RESOURCE_NOT_FOUND"
+	RevisionConflict          ErrorCode = "REVISION_CONFLICT"
+	IdempotencyConflict       ErrorCode = "IDEMPOTENCY_CONFLICT"
+	EmptyDraft                ErrorCode = "EMPTY_DRAFT"
+	RecipeNameTaken           ErrorCode = "RECIPE_NAME_TAKEN"
+	InviteInvalid             ErrorCode = "INVITE_INVALID"
+	InternalError             ErrorCode = "INTERNAL_ERROR"
 )
 
 func errorDefaults(code ErrorCode) (int, string, bool) {
@@ -53,6 +55,10 @@ func errorDefaults(code ErrorCode) (int, string, bool) {
 		return http.StatusUnauthorized, "请重新登录", true
 	case HouseholdForbidden:
 		return http.StatusForbidden, "没有该家庭的访问权限", true
+	case HouseholdOwnerRequired:
+		return http.StatusForbidden, "只有家庭创建人可以解散家庭", true
+	case HouseholdOwnerCannotLeave:
+		return http.StatusConflict, "创建人不能直接退出家庭，请使用解散家庭", true
 	case ResourceNotFound:
 		return http.StatusNotFound, "资源不存在", true
 	case RevisionConflict:

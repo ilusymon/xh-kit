@@ -86,7 +86,7 @@
   <view class="panel list margin mt12">
     <view wx:for="{{links}}" wx:key="key" class="between line" data-key="{{item.key}}" bindtap="action">
       <view>
-        <view class="bold">{{item.label}}</view>
+        <view class="bold {{item.danger ? 'orange' : ''}}">{{item.label}}</view>
         <view wx:if="{{item.sub}}" class="small muted mt4">{{item.sub}}</view>
       </view>
       <text class="muted">›</text>

@@ -5,8 +5,9 @@ import (
 )
 
 type Summary struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID      string `json:"id" db:"id"`
+	Name    string `json:"name" db:"name"`
+	OwnerID string `json:"owner_id" db:"owner_id"`
 }
 type Household struct {
 	Summary
@@ -16,6 +17,7 @@ type Member struct {
 	UserID  string `db:"user_id" json:"user_id"`
 	Display string `db:"display_name" json:"display_name"`
 	Bio     string `db:"cooking_bio" json:"cooking_bio"`
+	IsOwner bool   `db:"is_owner" json:"is_owner"`
 }
 type Invitation struct {
 	HouseholdID   string    `json:"household_id" db:"household_id"`

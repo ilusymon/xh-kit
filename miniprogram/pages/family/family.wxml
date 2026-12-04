@@ -44,7 +44,10 @@
     <view class="row">
       <template is="avatar" data="{{user:item.user,size:88}}"/>
       <view class="grow">
-        <view class="bold">{{item.display_name}}{{item.self ? '（我）' : ''}}</view>
+        <view class="minirow">
+          <text class="bold ell">{{item.display_name}}{{item.self ? '（我）' : ''}}</text>
+          <text wx:if="{{item.owner}}" class="badge">创建人</text>
+        </view>
         <view class="small muted mt4">{{item.cooking_bio || (item.self ? '我' : '家里人')}}</view>
       </view>
       <view class="right">
@@ -67,6 +70,9 @@
     <view class="chips mt8">
       <text class="chip" wx:for="{{household.pantry}}" wx:key="*this">{{item}}</text>
     </view>
+  </view>
+  <view class="margin mt16">
+    <button class="btn danger" loading="{{exitingHousehold}}" disabled="{{exitingHousehold}}" bindtap="exitHousehold">{{isOwner ? '解散家庭' : '退出家庭'}}</button>
   </view>
   <view class="footer">
     <button class="btn" bindtap="invite">邀请家人</button>

@@ -1,5 +1,5 @@
 const store = require('../model/store')
-const { hasSession } = require('../shared/household')
+const { hasSession, exitHousehold, isHouseholdOwner } = require('../shared/household')
 const {
   dataOf,
   navigate,
@@ -16,7 +16,7 @@ function extractToken(raw) {
   return value
 }
 
-function buildLinks(data, household) {
+function buildLinks(data, household, isOwner = false) {
   const favN = data.posts.filter(post => post.collected).length + data.recipes.filter(recipe => recipe.fav).length
   const hasData = store.hasUserData(data)
   const links = [{
@@ -47,6 +47,14 @@ function buildLinks(data, household) {
     sub: '填入示例菜谱和安排，快速体验完整流程',
     key: 'loadDemo'
   })
+  if (household) {
+    links.push({
+      label: isOwner ? '解散家庭' : '退出家庭',
+      sub: isOwner ? '移出全部成员并停用当前家庭' : '退出当前家庭，不影响其他成员',
+      key: isOwner ? 'dissolveHousehold' : 'leaveHousehold',
+      danger: true
+    })
+  }
   links.push({
     label: '退出登录',
     key: 'logout'
@@ -61,6 +69,8 @@ exports.me = {
     ready: true,
     error: '',
     household: null,
+    isOwner: false,
+    exitingHousehold: false,
     members: [],
     soloName: '我',
     soloUser: store.avatar('我')
@@ -70,6 +80,8 @@ exports.me = {
     const mine = data.posts.filter(post => post.author === myName || (data.demo && post.author === store.seed.app.me))
     const top = data.recipes.filter(recipe => recipe.made).sort((left, right) => right.made - left.made).slice(0, 4)
     const soloLabel = data.demo ? store.seed.app.me : (ctx.me || '我')
+    const targetHousehold = (this.data && this.data.household) || ctx.household
+    const owner = Boolean((this.data && this.data.isOwner) || ctx.isOwner || isHouseholdOwner(targetHousehold, ctx.userId, this.data && this.data.members))
     return {
       soloName: soloLabel,
       soloUser: store.avatar(soloLabel),
@@ -97,10 +109,11 @@ exports.me = {
         value: mine.reduce((sum, post) => sum + post.likes, 0),
         label: '获赞'
       }],
-      links: buildLinks(data, this.data && this.data.household || ctx.household)
+      links: buildLinks(data, targetHousehold, owner)
     }
   },
   methods: Object.assign({}, invite, {
+    exitHousehold,
     async refresh() {
       await require('../shared/household').refreshHousehold.call(this)
       const ctx = accountContext()
@@ -108,6 +121,7 @@ exports.me = {
       const next = exports.me.read.call(this, store.get(), Object.assign({}, ctx, {
         loggedIn: this.data.loggedIn,
         household,
+        isOwner: this.data.isOwner,
         me: this.data.me || ctx.me
       }))
       this.setData(Object.assign({
@@ -159,6 +173,7 @@ exports.me = {
         key
       } = dataOf(event);
       if (key === 'logout') return this.logout()
+      if (key === 'leaveHousehold' || key === 'dissolveHousehold') return this.exitHousehold()
       if (key === 'loadDemo') {
         store.loadDemo()
         this.refresh()

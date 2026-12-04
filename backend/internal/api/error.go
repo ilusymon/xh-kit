@@ -21,6 +21,10 @@ func FailError(c *gin.Context, err error) {
 		code = Unauthenticated
 	case errors.Is(err, apperr.ErrForbidden):
 		code = HouseholdForbidden
+	case errors.Is(err, apperr.ErrOwnerRequired):
+		code = HouseholdOwnerRequired
+	case errors.Is(err, apperr.ErrOwnerCannotLeave):
+		code = HouseholdOwnerCannotLeave
 	case errors.Is(err, apperr.ErrNotFound):
 		code = ResourceNotFound
 	case errors.Is(err, apperr.ErrInviteInvalid):

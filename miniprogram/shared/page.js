@@ -22,12 +22,14 @@ const photos = [...new Set(store.seed.recipes.concat(store.seed.discoverRecipes)
 function accountContext() {
   const app = typeof getApp === 'function' ? getApp() : null
   const loggedIn = hasSession(app && app.api)
+  const userId = (loggedIn && app && app.api && app.api.getSession && app.api.getSession()?.user_id) || ''
   const household = loggedIn && app && app.account ? app.account.household : null
+  const isOwner = Boolean(loggedIn && app && app.account && app.account.isOwner)
   const data = store.get()
   const me = loggedIn ? store.actor() : ''
   const familyTitle = !loggedIn ? store.seed.app.name : household ? household.name : (app && app.account && app.account.me ? app.account.me + '的小灶' : (data.demo ? store.seed.app.familyName : '我的小灶'))
   const familyLabel = household ? household.name : (data.demo ? store.seed.app.family : '我的小灶')
-  return { loggedIn, household, me: me || '我', familyTitle, familyLabel }
+  return { loggedIn, userId, household, isOwner, me: me || '我', familyTitle, familyLabel }
 }
 
 function pickEmptyMessage(hasRecipes, filter) {

@@ -1,10 +1,10 @@
 const { API_BASE_URL } = require('./config/secret.config')
 const { createClient } = require('./shared/request')
 const store = require('./model/store')
-const { applyScope, hasSession, listAll, enrichMembers } = require('./shared/household')
+const { applyScope, hasSession, listAll, enrichMembers, isHouseholdOwner } = require('./shared/household')
 
 function guestAccount() {
-  return { loggedIn: false, ready: true, error: '', homes: [], household: null, members: [], me: '', user: null }
+  return { loggedIn: false, ready: true, error: '', homes: [], household: null, isOwner: false, members: [], me: '', user: null }
 }
 
 App({
@@ -40,7 +40,8 @@ App({
       const rows = household ? await listAll(this.api, '/households/' + household.id + '/members') : []
       applyScope(this.api, household)
       const id = this.api.getSession()?.user_id
-      const members = enrichMembers(rows, id)
+      const members = enrichMembers(rows, id, household?.owner_id)
+      const isOwner = isHouseholdOwner(household, id, members)
       const myself = members.find(row => row.self)
       const me = myself?.display_name || ''
       store.setAuthor(me)
@@ -50,6 +51,7 @@ App({
         error: '',
         homes,
         household,
+        isOwner,
         members,
         me,
         user: myself?.user || null

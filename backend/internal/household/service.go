@@ -99,6 +99,40 @@ func (s service) selectHousehold(ctx context.Context, id, user string) error {
 	return err
 }
 
+func (s service) leave(ctx context.Context, id, user string) error {
+	_, err := database.InTx(ctx, s.db, nil, func(tx *sqlx.Tx) (struct{}, error) {
+		ownerID, err := lockHouseholdMemberForWrite(ctx, tx, id, user)
+		if errors.Is(err, sql.ErrNoRows) {
+			return struct{}{}, fmt.Errorf("check household membership: %w", apperr.ErrForbidden)
+		}
+		if err != nil {
+			return struct{}{}, err
+		}
+		if ownerID == user {
+			return struct{}{}, fmt.Errorf("leave household: %w", apperr.ErrOwnerCannotLeave)
+		}
+		return struct{}{}, markMemberLeft(ctx, tx, id, user)
+	})
+	return err
+}
+
+func (s service) dissolve(ctx context.Context, id, user string) error {
+	_, err := database.InTx(ctx, s.db, nil, func(tx *sqlx.Tx) (struct{}, error) {
+		ownerID, err := lockHouseholdMemberForWrite(ctx, tx, id, user)
+		if errors.Is(err, sql.ErrNoRows) {
+			return struct{}{}, fmt.Errorf("check household membership: %w", apperr.ErrForbidden)
+		}
+		if err != nil {
+			return struct{}{}, err
+		}
+		if ownerID != user {
+			return struct{}{}, fmt.Errorf("dissolve household: %w", apperr.ErrOwnerRequired)
+		}
+		return struct{}{}, markHouseholdDissolved(ctx, tx, id)
+	})
+	return err
+}
+
 func (s service) invite(ctx context.Context, id, user string) (Invitation, error) {
 	return WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) (Invitation, error) {
 		value, err := token.New()
@@ -133,6 +167,12 @@ func (s service) join(ctx context.Context, user, value, display string) (members
 	return database.InTx(ctx, s.db, nil, func(tx *sqlx.Tx) (membership, error) {
 		if err := lockUser(ctx, tx, user); err != nil {
 			return membership{}, err
+		}
+		if err := lockInviteHousehold(ctx, tx, value); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return membership{}, fmt.Errorf("read invitation: %w", apperr.ErrInviteInvalid)
+			}
+			return membership{}, fmt.Errorf("read invitation: %w", err)
 		}
 		inv, err := loadInvitation(ctx, tx, value)
 		if err != nil {
