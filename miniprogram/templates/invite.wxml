@@ -4,7 +4,9 @@
       <view class="grip"/>
       <view class="between">
         <view class="sectionName">邀请家人一起用</view>
-        <text class="remove" bindtap="closeSheet">×</text>
+        <view class="remove" bindtap="closeSheet">
+          <image class="closeIcon" src="/images/close.svg" mode="aspectFit"/>
+        </view>
       </view>
       <view class="small muted mt4">发到家庭群，家里人点开就能加入「{{invitation.household_name}}」，一起点菜、录菜谱。</view>
       <view class="invitePreview">

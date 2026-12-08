@@ -5,11 +5,13 @@
   <template is="nav" data="{{nav}}"/>
   <view wx:if="{{last}}" class="panel margin row" style="background:#1B1F1C;color:white">
     <text class="grow ell" data-page="publish" data-arr="{{last.id}}" bindtap="go">刚吃完{{last.mealType}}的 {{last.names}}，晒一晒？</text>
-    <text bindtap="hideLast">×</text>
+    <view class="remove" bindtap="hideLast">
+      <image class="closeIcon" src="/images/close-white.svg" mode="aspectFit"/>
+    </view>
   </view>
-  <view class="pad20 mt6">
-    <view class="heading">{{family}}</view>
-    <view class="muted mt6">{{day}} · {{week}}</view>
+  <view class="indexHead pad20">
+    <view class="heading indexTitle">{{family}}</view>
+    <view class="indexDate">{{day}} · {{week}}</view>
   </view>
   <block wx:if="{{todayMeals.length}}">
     <view class="pad20 small muted mt12">今天吃了</view>
@@ -21,11 +23,16 @@
           <text class="tiny muted"> · {{item.total}} 分钟</text>
           <view class="ell tiny muted mt4">{{item.names}}</view>
         </view>
-        <text class="blue">✓</text>
+        <view class="doneBadge">
+          <image class="doneTick" src="/images/check.svg" mode="aspectFit"/>
+        </view>
       </view>
     </view>
   </block>
-  <view wx:if="{{hasArrangements}}" class="pad20 right small muted mt12" data-page="schedule" bindtap="go">查看所有安排 ›</view>
+  <view wx:if="{{hasArrangements}}" class="pad20 scheduleLink mt12" data-page="schedule" bindtap="go">
+    <text class="small muted">查看所有安排</text>
+    <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+  </view>
   <view class="{{!todayMeals.length && !quick.length && !old.length && !rows.length ? 'pickWrapFill' : ''}}">
     <view class="section sectionName">再挑一餐</view>
     <view class="card margin pickCard">
@@ -47,9 +54,12 @@
       </block>
       <view wx:else class="pickEmpty">
         <template is="empty" data="{{title:'还没选'+mealType+'的菜',desc:'去菜谱里挑，或者随便来三道。'}}"/>
-        <view class="actions">
+        <view class="actions pickActions">
           <button class="btn ghost" data-page="recipes" bindtap="go">去菜谱点菜</button>
-          <button class="btn" bindtap="random">随便来三道</button>
+          <button class="btn" bindtap="random">
+            <image class="btnIcon" src="/images/sparkles.svg" mode="aspectFit"/>
+            <text>随便来三道</text>
+          </button>
         </view>
       </view>
     </view>
@@ -57,18 +67,23 @@
   <block wx:if="{{quick.length}}">
     <view class="between section">
       <text class="sectionName">快手菜 · 20 分钟内 · {{quick.length}} 道</text>
-      <text class="small muted" data-page="recipes" bindtap="go">全部菜谱</text>
+      <view class="minirow small muted" data-page="recipes" bindtap="go">
+        <text>全部菜谱</text>
+        <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+      </view>
     </view>
     <scroll-view scroll-x class="horizontal">
-      <view class="strip pad">
-        <view wx:for="{{quick}}" wx:key="id" class="thumb" style="width:224rpx" data-page="recipe" data-id="{{item.id}}" bindtap="go">
+      <view class="strip pad quickStrip">
+        <view wx:for="{{quick}}" wx:key="id" class="thumb quickCard" data-page="recipe" data-id="{{item.id}}" bindtap="go">
           <view class="relative">
-            <template is="pic" data="{{r:item,size:224,radius:28}}"/>
-            <view class="corner add quickAdd" data-id="{{item.id}}" catchtap="toggleDish">+</view>
+            <template is="pic" data="{{r:item,size:212,radius:22}}"/>
+            <view class="corner add quickAdd" data-id="{{item.id}}" catchtap="toggleDish">
+              <image class="quickAddIcon" src="/images/plus.svg" mode="aspectFit"/>
+            </view>
           </view>
-          <view class="bold mt6 ell">{{item.name}}</view>
-          <view class="minirow tiny muted mt4">{{item.mins}} 分 
-            <template is="heat" data="{{r:item,w:120,h:8}}"/>
+          <view class="bold mt8 ell quickName">{{item.name}}</view>
+          <view class="minirow tiny muted mt4">{{item.mins}} 分
+            <template is="heat" data="{{r:item,w:104,h:8}}"/>
           </view>
         </view>
       </view>
@@ -78,14 +93,15 @@
     <view class="section sectionName">好久没做了</view>
     <view class="panel list margin">
       <view wx:for="{{old}}" wx:key="id" class="row line" data-page="recipe" data-id="{{item.id}}" bindtap="go">
-        <template is="pic" data="{{r:item,size:88,radius:44}}"/>
+        <template is="pic" data="{{r:item,size:92,radius:22}}"/>
         <view class="grow">
           <view class="bold">{{item.name}}</view>
-          <view class="small muted">{{item.who}}的拿手 · 上次 {{item.lastText}}</view>
+          <view class="small muted mt4">{{item.who}}的拿手 · 上次 {{item.lastText}}</view>
         </view>
-        <text class="bold">{{item.ages}}
+        <view class="agePill">
+          <text class="bold">{{item.ages}}</text>
           <text class="tiny muted"> 天</text>
-        </text>
+        </view>
       </view>
     </view>
   </block>

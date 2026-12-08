@@ -1,7 +1,10 @@
 <import src="../../templates/ui.wxml"/>
 <template name="buyRow">
   <view class="row line">
-    <view class="check {{row.bought?'checked':''}}" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">{{row.bought?'✓':(row.partial?'−':'')}}</view>
+    <view class="check {{row.bought?'checked':''}}" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">
+      <image wx:if="{{row.bought}}" class="checkIcon" src="/images/check-white.svg" mode="aspectFit"/>
+      <image wx:elif="{{row.partial}}" class="checkIcon" src="/images/minus.svg" mode="aspectFit"/>
+    </view>
     <view class="grow">
       <view class="between {{row.bought?'strike':''}}" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">
         <view class="minirow grow">

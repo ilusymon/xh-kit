@@ -11,7 +11,7 @@
   overflow: hidden
 }
 
-.photoTile image {
+.photoTile .photoThumb {
   width: 100%;
   height: 100%
 }
@@ -24,7 +24,7 @@
   border-radius: 20rpx
 }
 
-.photoTile text {
+.photoCheck {
   position: absolute;
   right: 8rpx;
   bottom: 8rpx;
@@ -32,9 +32,14 @@
   border-radius: 50%;
   width: 36rpx;
   height: 36rpx;
-  text-align: center;
-  color: white;
-  font-size: 24rpx
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.photoCheck .checkIcon {
+  width: 22rpx;
+  height: 22rpx
 }
 
 .device {
@@ -43,8 +48,12 @@
   color: #687069;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  font-size: 42rpx
+  flex-direction: column
+}
+
+.publishCamera {
+  width: 48rpx;
+  height: 48rpx
 }
 
 .titleBox {

@@ -1,86 +1,374 @@
 @import "../../shared/invite.wxss";
-.stats {
+
+page {
+  background-color: #F8FAF7;
+  background-image: linear-gradient(180deg, #EBF7E6 0%, #F3F8F2 360rpx, #F8FAF7 620rpx);
+  background-repeat: no-repeat;
+}
+
+.nav {
+  background: transparent;
+}
+
+.guestCard {
+  margin-top: 24rpx;
+  padding: 56rpx 36rpx 44rpx;
   display: flex;
-  padding: 28rpx 8rpx
-}
-
-.statNumber {
-  font-weight: 800;
-  font-size: 40rpx
-}
-
-.ranks {
-  padding: 12rpx 28rpx 22rpx
-}
-
-.rank {
-  padding: 16rpx 0;
-  font-size: 28rpx
-}
-
-.rankLabel {
-  width: 160rpx
-}
-
-.rankTrack {
-  height: 20rpx;
-  border-radius: 10rpx;
-  background: #ECEFEA;
-  overflow: hidden
-}
-
-.rankTrack view {
-  height: 100%;
-  border-radius: 10rpx
-}
-
-.rankCount {
-  width: 68rpx;
-  text-align: right;
-  font-weight: 800
-}
-
-.household {
-  justify-content: space-around;
-  gap: 8rpx
-}
-
-.household .avatar {
-  margin: auto
-}
-
-.guestHero {
-  padding: 88rpx 40rpx 0
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(180deg, #EFFAE8 0%, #FFFFFF 82%);
+  border-color: #E0F0D5;
 }
 
 .guestAvatar {
-  width: 144rpx;
-  height: 144rpx;
+  width: 132rpx;
+  height: 132rpx;
   border-radius: 50%;
-  background: #ECEFEA;
+  background: #EEF8E6;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto
+  margin: 0 auto;
 }
 
 .guestAvatar image {
   width: 60rpx;
-  height: 60rpx
+  height: 60rpx;
 }
 
-.guestLoginBtn {
-  font-size: 34rpx;
-  font-weight: 800;
-  margin-top: 32rpx;
-  color: #C9430E
+.guestTitle {
+  font-size: 36rpx;
+  margin-top: 28rpx;
+  color: #141414;
 }
 
 .guestDesc {
-  margin-top: 16rpx;
-  line-height: 1.6
+  margin-top: 12rpx;
+  line-height: 1.6;
+  padding: 0 12rpx;
+}
+
+.guestLoginBtn {
+  margin: 36rpx auto 0;
+  min-width: 300rpx;
+  width: auto;
+  display: inline-flex;
 }
 
 .guestLinks {
-  margin-top: 72rpx
+  margin-top: 24rpx;
+}
+
+.meHero {
+  background: transparent;
+  padding-bottom: 16rpx;
+}
+
+.meNav {
+  padding-left: 32rpx;
+  padding-bottom: 8rpx;
+  box-sizing: content-box;
+}
+
+.meHeroTop {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 16rpx 32rpx 0;
+}
+
+.avatarRing {
+  padding: 5rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 18rpx rgba(30, 50, 30, 0.08);
+  flex-shrink: 0;
+}
+
+.meHeroInfo {
+  min-width: 0;
+}
+
+.meNameLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.meNameRow {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+
+.profileName {
+  font-size: 38rpx;
+  line-height: 1.25;
+  color: #141414;
+}
+
+.ownerMark {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  background: #E8BA4A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ownerMark image {
+  width: 20rpx;
+  height: 20rpx;
+}
+
+.heroActionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 56rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #E5C574;
+  background: rgba(255, 252, 242, 0.85);
+  color: #B3811C;
+  font-size: 24rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.heroActionPill image {
+  width: 26rpx;
+  height: 26rpx;
+}
+
+.meHeroBio {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #87918A;
+}
+
+.meHeroTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.heroTag {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.82);
+  color: #6E7771;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.heroStats {
+  display: flex;
+  padding: 40rpx 16rpx 4rpx;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroStatNum {
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #141414;
+}
+
+.heroStatLabel {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8A918B;
+}
+
+.metaTag {
+  font-size: 22rpx;
+  color: #475874;
+  background: #F2F6FC;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
+  font-weight: 600;
+}
+
+.ranks {
+  padding: 16rpx 28rpx 22rpx;
+}
+
+.rank {
+  padding: 16rpx 0;
+  font-size: 27rpx;
+  gap: 16rpx;
+}
+
+.rankNum {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 12rpx;
+  background: #F1F6EC;
+  color: #4E6B40;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rankNum.first {
+  background: #F8EFEF;
+  color: #854D47;
+}
+
+.rankLabel {
+  width: 148rpx;
+  font-weight: 600;
+}
+
+.rankTrack {
+  height: 14rpx;
+  border-radius: 8rpx;
+  background: #F1F4F0;
+  overflow: hidden;
+}
+
+.rankTrack view {
+  height: 100%;
+  border-radius: 8rpx;
+}
+
+.rankCount {
+  min-width: 72rpx;
+  text-align: right;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rankNote {
+  margin-top: 12rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #EEF1EC;
+}
+
+.familyUpgrade {
+  gap: 20rpx;
+  padding: 24rpx;
+  background: linear-gradient(180deg, #F5F2FB 0%, #FFFFFF 100%);
+  border-color: #EAE4F5;
+}
+
+.familyDesc {
+  line-height: 1.55;
+}
+
+.upgradeBtn {
+  width: auto;
+  flex-shrink: 0;
+  padding: 0 22rpx;
+}
+
+.household {
+  justify-content: space-around;
+  gap: 12rpx;
+  padding: 28rpx 20rpx;
+}
+
+.memberCell {
+  flex: 1;
+  min-width: 0;
+}
+
+.memberAvatar {
+  display: inline-flex;
+  padding: 4rpx;
+  border-radius: 50%;
+  border: 2rpx solid #ECEFED;
+  background: #fff;
+}
+
+.memberNameRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+
+.selfTag {
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #7A5610;
+  background: #FEF3C7;
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.memberBio {
+  padding: 0 4rpx;
+}
+
+.menuRow {
+  gap: 20rpx;
+  padding: 28rpx 4rpx;
+}
+
+.menuIconBox {
+  width: 42rpx;
+  height: 42rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menuIconBox.warm {
+  background: transparent;
+}
+
+.menuIconBox image {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+.menuTitle {
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.menuValue {
+  font-size: 25rpx;
+  color: #8A918B;
+  margin-right: -8rpx;
+}
+
+.pantryChip {
+  background: #F1F6EC;
+  border: 2rpx solid #DFEFD4;
+  color: #3D5B2E;
+  gap: 10rpx;
+  height: 62rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+}
+
+.pantryDel {
+  color: #8A918B;
+  font-size: 28rpx;
+}
+
+.pantryAddBtn {
+  width: auto;
+  min-height: 80rpx;
+  padding: 0 28rpx;
+  flex-shrink: 0;
 }

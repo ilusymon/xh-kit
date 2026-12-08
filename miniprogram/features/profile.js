@@ -23,43 +23,47 @@ function buildLinks(data, household, isOwner = false) {
   const hasData = store.hasUserData(data)
   const links = [{
     label: '我的收藏',
-    sub: `${favN} 条笔记和菜谱`,
-    key: 'favs'
+    value: `${favN}`,
+    key: 'favs',
+    icon: '/images/menu-star.svg'
   }, {
     label: '录一道家里的菜',
-    sub: household ? '家里人都能看到' : '记下自己的拿手做法',
-    key: 'edit'
+    key: 'edit',
+    icon: '/images/menu-edit.svg'
   }, {
     label: '厨房常备',
-    sub: `${data.pantry.length} 样，买菜清单里不算`,
-    key: 'pantry'
+    value: `${data.pantry.length} 样`,
+    key: 'pantry',
+    icon: '/images/menu-pantry.svg'
   }]
   if (household) {
     links.push({
       label: '邀请家人一起用',
-      key: 'invite'
+      key: 'invite',
+      icon: '/images/menu-invite.svg'
     })
   }
   links.push(hasData ? {
     label: '重置演示数据',
-    sub: '恢复示例数据，或清空回到空状态',
-    key: 'reset'
+    key: 'reset',
+    icon: '/images/menu-refresh.svg'
   } : {
     label: '加载演示数据',
-    sub: '填入示例菜谱和安排，快速体验完整流程',
-    key: 'loadDemo'
+    key: 'loadDemo',
+    icon: '/images/menu-refresh.svg'
   })
   if (household) {
     links.push({
       label: isOwner ? '解散家庭' : '退出家庭',
-      sub: isOwner ? '移出全部成员并停用当前家庭' : '退出当前家庭，不影响其他成员',
       key: isOwner ? 'dissolveHousehold' : 'leaveHousehold',
-      danger: true
+      danger: true,
+      icon: '/images/menu-danger.svg'
     })
   }
   links.push({
     label: '退出登录',
-    key: 'logout'
+    key: 'logout',
+    icon: '/images/menu-logout.svg'
   })
   return links
 }

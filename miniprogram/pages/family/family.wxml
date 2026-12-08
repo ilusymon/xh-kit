@@ -33,7 +33,10 @@
   <view class="pad20 between mt4">
     <view class="small muted">{{household.name}} · {{members.length}} 口人 · 一共开饭 {{cookCount}} 次</view>
     <picker wx:if="{{homes.length > 1}}" range="{{homes}}" range-key="name" bindchange="switchHome">
-      <view class="small link">切换家庭 ›</view>
+      <view class="minirow small link">
+        <text>切换家庭</text>
+        <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+      </view>
     </picker>
   </view>
   <view wx:if="{{members.length <= 1}}" class="card margin mt12" style="padding:8rpx 0">

@@ -1,134 +1,203 @@
 .catalogPage {
   display: flex;
   flex-direction: column;
-  height: 100vh
+  height: 100vh;
 }
 
 .searchbar {
-  padding-top: 4rpx;
+  padding-top: 8rpx;
   padding-bottom: 20rpx;
-  gap: 16rpx
+  gap: 14rpx;
 }
 
 .searchbar .search, .searchbar .btn {
-  height: 84rpx
+  height: 82rpx;
+}
+
+.addRecipeBtn {
+  width: auto;
+  min-height: 82rpx;
+  padding: 0 26rpx;
+  border-radius: 22rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .catalogBody, .results, .catalogEmpty {
   flex: 1;
   min-height: 0;
-  background: #fff
+  background: #fff;
+}
+
+.results {
+  border-top: 2rpx solid #ECEFED;
+  border-radius: 32rpx 32rpx 0 0;
 }
 
 .catalogEmpty {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F3F5F2
+  padding: 0 32rpx 48rpx;
+  background: #F8FAF7;
+}
+
+.catalogEmptyCard {
+  width: 100%;
+  padding: 36rpx 28rpx 44rpx;
+  background: linear-gradient(180deg, #EFFAE8 0%, #FFFFFF 82%);
+  border-color: #E0F0D5;
+}
+
+.emptyActions {
+  margin-top: 28rpx;
+}
+
+.emptyActions .btn {
+  flex: 1;
+  max-width: 260rpx;
+  min-height: 84rpx;
 }
 
 .catalogBody {
   display: flex;
-  background: #F3F5F2
+  background: #F8FAF7;
 }
 
 .side {
-  width: 160rpx;
+  width: 176rpx;
   flex-shrink: 0;
-  background: #F3F5F2
+  background: #F8FAF7;
+  padding: 12rpx 12rpx 24rpx;
 }
 
 .sideItem {
-  height: 124rpx;
+  height: 114rpx;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap: 4rpx
+  gap: 4rpx;
+  padding: 8rpx 10rpx 0;
+  border-radius: 22rpx;
+  margin-bottom: 8rpx;
+  color: #636B65;
+}
+
+.sideName {
+  font-size: 26rpx;
 }
 
 .sideItem.active {
-  background: white;
-  font-weight: 800;
-  border-radius: 0 28rpx 28rpx 0
+  background: #fff;
+  color: #141414;
+  font-weight: 700;
+  border: 1rpx solid #E5EDE2;
+  box-shadow: 0 4rpx 14rpx rgba(20, 30, 20, 0.045);
 }
 
 .sideItem.active:before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 38rpx;
-  bottom: 38rpx;
-  width: 7rpx;
-  background: #C9430E;
-  border-radius: 4rpx
+  left: 6rpx;
+  top: 36rpx;
+  bottom: 36rpx;
+  width: 6rpx;
+  background: #65B731;
+  border-radius: 6rpx;
 }
 
 .pill {
   position: absolute;
-  right: 8rpx;
-  top: 10rpx;
-  border-radius: 20rpx;
-  color: white;
-  background: #C9430E;
-  padding: 0 8rpx;
-  font-size: 20rpx
+  right: 6rpx;
+  top: 6rpx;
+  min-width: 28rpx;
+  height: 28rpx;
+  line-height: 28rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  color: #141414;
+  background: #A2E873;
+  padding: 0 6rpx;
+  font-size: 18rpx;
+  font-weight: 800;
 }
 
 .catalogScroll {
   height: 100%;
   flex: 1;
   min-width: 0;
-  background: white;
-  border-radius: 36rpx 0 0 0
+  background: #fff;
+  border-top: 2rpx solid #ECEFED;
+  border-left: 2rpx solid #ECEFED;
+  border-radius: 32rpx 0 0 0;
 }
 
 .groupHead {
   position: sticky;
   top: 0;
-  background: white;
-  padding: 26rpx 28rpx 14rpx;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 24rpx 28rpx 16rpx;
   z-index: 1;
-  border-bottom: 2rpx solid #E1E5DF
+  border-bottom: 1rpx solid #F0F3F0;
+}
+
+.groupTitle {
+  font-size: 31rpx;
+  font-weight: 800;
+  color: #141414;
+}
+
+.groupAvg {
+  font-size: 22rpx;
+  color: #475874;
+  background: #F2F6FC;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
+  font-weight: 600;
 }
 
 .groupRows {
-  padding: 0 24rpx
+  padding: 0 24rpx;
 }
 
 .recipeRow {
-  gap: 20rpx
+  gap: 20rpx;
 }
 
 .recipeRow .heat {
-  max-width: 100%
+  max-width: 100%;
 }
 
 .catalogFoot {
-  padding: 12rpx 24rpx 20rpx;
-  background: #F3F5F2
+  padding: 14rpx 24rpx 20rpx;
+  background: #F8FAF7;
 }
 
 .cartBar {
-  background: white;
-  border-radius: 32rpx;
-  border: 2rpx solid #E1E5DF;
+  background: #fff;
+  border-radius: 30rpx;
+  border: 2rpx solid #E5EDE2;
   height: 112rpx;
-  padding: 0 12rpx 0 24rpx;
-  box-shadow: 0 12rpx 36rpx #141E1414
+  padding: 0 14rpx 0 24rpx;
+  box-shadow: 0 10rpx 32rpx rgba(20, 30, 20, 0.06);
 }
 
 .cartBar .btn {
-  min-height: 84rpx
+  min-height: 82rpx;
+  padding: 0 30rpx;
+  border-radius: 20rpx;
 }
 
 .cartPics {
   display: flex;
-  padding-left: 20rpx
+  padding-left: 18rpx;
 }
 
 .cartPics .pic {
-  margin-left: -20rpx;
-  border: 4rpx solid white
+  margin-left: -18rpx;
+  border: 4rpx solid #fff;
+  box-shadow: 0 2rpx 6rpx rgba(20, 30, 20, 0.08);
 }

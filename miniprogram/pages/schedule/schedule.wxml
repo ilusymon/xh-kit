@@ -5,13 +5,18 @@
 <view wx:if="{{groups.length}}" class="margin withFoot timeline">
   <view wx:for="{{groups}}" wx:key="date" class="dayGroup">
     <view class="row" bindtap="select" data-date="{{item.date}}">
-      <view class="check dayCheck {{item.all?'checked':item.some?'soft':''}}">{{item.all?'✓':''}}</view>
+      <view class="check dayCheck {{item.all?'checked':item.some?'soft':''}}">
+        <image wx:if="{{item.all}}" class="checkIcon" src="/images/check-white.svg" mode="aspectFit"/>
+        <image wx:elif="{{item.some}}" class="checkIcon" src="/images/minus.svg" mode="aspectFit"/>
+      </view>
       <text class="sectionName">{{item.label}}</text>
       <text class="tiny muted">{{item.dateText}} · {{item.meals.length}} 餐</text>
     </view>
     <view class="panel list dayMeals">
       <view wx:for="{{item.meals}}" wx:key="id" wx:for-item="meal" class="row line">
-        <view class="check {{meal.on?'checked':''}}" data-id="{{meal.id}}" bindtap="select">{{meal.on?'✓':''}}</view>
+        <view class="check {{meal.on?'checked':''}}" data-id="{{meal.id}}" bindtap="select">
+          <image wx:if="{{meal.on}}" class="checkIcon" src="/images/check-white.svg" mode="aspectFit"/>
+        </view>
         <view class="grow" bindtap="go" data-page="menu" data-id="{{meal.id}}">
           <view class="bold">{{meal.mealType}}
             <text class="tiny muted"> · {{meal.total}} 分钟</text>

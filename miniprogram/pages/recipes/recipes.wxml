@@ -5,10 +5,16 @@
   <template is="nav" data="{{nav,title:'家里的菜谱',sub:count+' 道'}}"/>
   <view class="row pad searchbar">
     <view class="search grow">
+      <image class="searchIconImg" src="/images/search.svg" mode="aspectFit"/>
       <input placeholder="搜菜名、食材或谁的拿手" value="{{q}}" bindinput="search"/>
-      <text wx:if="{{q}}" bindtap="clearSearch">×</text>
+      <view wx:if="{{q}}" class="searchClear" bindtap="clearSearch">
+        <image class="clearIcon" src="/images/close.svg" mode="aspectFit"/>
+      </view>
     </view>
-    <button class="btn slim dark" data-page="edit" bindtap="go">＋ 录入</button>
+    <button class="btn slim dark addRecipeBtn" data-page="edit" bindtap="go">
+      <image class="btnIcon" src="/images/plus-white.svg" mode="aspectFit"/>
+      <text>录入</text>
+    </button>
   </view>
   <scroll-view wx:if="{{q}}" scroll-y class="results">
     <view class="pad small muted mt12">「{{q}}」找到 {{hits.length}} 道</view>
@@ -26,9 +32,9 @@
     </block>
   </scroll-view>
   <view wx:elif="{{!count}}" class="catalogEmpty">
-    <view style="width:100%">
+    <view class="card catalogEmptyCard">
       <template is="empty" data="{{title:'家里还没有菜谱',desc:'自己录一道，或者去「发现」看看别人家在做什么'}}"/>
-      <view class="actions">
+      <view class="actions emptyActions">
         <button class="btn ghost" data-page="edit" bindtap="go">录入第一道</button>
         <button class="btn" data-page="discover" bindtap="go">去发现</button>
       </view>
@@ -37,7 +43,7 @@
   <view wx:else class="catalogBody">
     <view class="side">
       <view wx:for="{{sections}}" wx:key="cat" class="sideItem {{index===active?'active':''}}" data-index="{{index}}" bindtap="jump">
-        <text>{{item.cat}}</text>
+        <text class="sideName">{{item.cat}}</text>
         <text class="tiny muted">{{item.list.length}} 道</text>
         <text wx:if="{{item.selected}}" class="pill">{{item.selected}}</text>
       </view>
@@ -45,8 +51,8 @@
     <scroll-view scroll-y id="catalog" class="catalogScroll" scroll-into-view="{{anchor}}" bindscroll="scroll">
       <view wx:for="{{sections}}" wx:key="cat" id="cat{{index}}" class="secGroup">
         <view class="between groupHead">
-          <text class="sectionName">{{item.cat}}</text>
-          <text class="tiny muted">平均 {{item.avg}} 分钟</text>
+          <text class="groupTitle">{{item.cat}}</text>
+          <text class="groupAvg">平均 {{item.avg}} 分钟</text>
         </view>
         <view class="groupRows">
           <block wx:for="{{item.list}}" wx:key="id" wx:for-item="dish">
@@ -55,7 +61,7 @@
         </view>
       </view>
       <view class="pad tiny muted mt12 center" style="min-height:65vh;padding-top:48rpx">没有更多了 · 
-        <text class="orange bold" data-page="edit" bindtap="go">录一道新菜</text>
+        <text class="brand bold" data-page="edit" bindtap="go">录一道新菜</text>
       </view>
     </scroll-view>
   </view>

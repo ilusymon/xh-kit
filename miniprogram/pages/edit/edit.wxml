@@ -28,7 +28,10 @@
         <view class="mt12">
           <template is="heat" data="{{r:preview,h:16}}"/>
         </view>
-        <view wx:if="{{!orig&&!form.name}}" class="blue small mt8" bindtap="sample">用示例填一下 ›</view>
+        <view wx:if="{{!orig&&!form.name}}" class="minirow blue small mt8" bindtap="sample">
+          <text>用示例填一下</text>
+          <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+        </view>
       </view>
     </view>
     <view class="formPanel">
@@ -60,9 +63,14 @@
           <input class="input grow" placeholder="食材" value="{{item[0]}}" data-index="{{index}}" data-col="0" bindinput="ingredient"/>
           <input class="input amount" placeholder="多少" value="{{item[1]}}" data-index="{{index}}" data-col="1" bindinput="ingredient"/>
           <input class="input amount" placeholder="单位" value="{{item[2]}}" data-index="{{index}}" data-col="2" bindinput="ingredient"/>
-          <text class="remove" data-field="ingredients" data-index="{{index}}" bindtap="remove">×</text>
+          <view class="remove" data-field="ingredients" data-index="{{index}}" bindtap="remove">
+            <image class="closeIcon" src="/images/close.svg" mode="aspectFit"/>
+          </view>
         </view>
-        <view class="blue small bold mt8" bindtap="add" data-field="ingredients">＋ 加一样</view>
+        <view class="minirow blue small bold mt8" bindtap="add" data-field="ingredients">
+          <image class="inlinePlus" src="/images/plus.svg" mode="aspectFit"/>
+          <text>加一样</text>
+        </view>
         <view class="tiny muted mt6">数量写数字才能按人数换算，「适量」「少许」也可以。</view>
       </view>
       <view class="formField">
@@ -81,14 +89,21 @@
               <view wx:for="{{heats}}" wx:key="label" wx:for-item="fire" class="fire" style="background:{{item.heat===fire.label?fire.color:'#ECEFEA'}};color:{{item.heat===fire.label?(fire.label==='备菜'?'#1B1F1C':'white'):'#687069'}}" data-index="{{idx}}" data-field="heat" data-value="{{fire.label}}" bindtap="stepField">{{fire.label}}</view>
             </view>
             <view class="stepper stepTiming">
-              <view data-index="{{idx}}" data-delta="-1" bindtap="minute">−</view>
+              <view data-index="{{idx}}" data-delta="-1" bindtap="minute">
+                <image class="stepIcon" src="/images/minus.svg" mode="aspectFit"/>
+              </view>
               <text>{{item.min}}′</text>
-              <view data-index="{{idx}}" data-delta="1" bindtap="minute">+</view>
+              <view data-index="{{idx}}" data-delta="1" bindtap="minute">
+                <image class="stepIcon" src="/images/plus.svg" mode="aspectFit"/>
+              </view>
             </view>
           </view>
           <input class="input mt8" placeholder="小诀窍（选填）" value="{{item.tip}}" data-index="{{idx}}" data-field="tip" bindinput="stepField"/>
         </view>
-        <view class="blue small bold mt8" bindtap="add" data-field="steps">＋ 加一步</view>
+        <view class="minirow blue small bold mt8" bindtap="add" data-field="steps">
+          <image class="inlinePlus" src="/images/plus.svg" mode="aspectFit"/>
+          <text>加一步</text>
+        </view>
       </view>
       <view class="formField">
         <view class="label">一句话心得（选填）</view>

@@ -21,13 +21,13 @@
   "window": {
     "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#F3F5F2",
-    "backgroundColor": "#F3F5F2",
+    "navigationBarBackgroundColor": "#F8FAF7",
+    "backgroundColor": "#F8FAF7",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
     "color": "#8A918B",
-    "selectedColor": "#C9430E",
+    "selectedColor": "#3F7D20",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",
     "list": [

@@ -2,96 +2,134 @@
 <import src="../../templates/invite.wxml"/>
 <template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'我的'}}"/>
 <block wx:else>
-<template is="nav" data="{{nav,title:'我的'}}"/>
 <view wx:if="{{!loggedIn}}" class="bottom">
-  <view class="guestHero center">
+  <template is="nav" data="{{nav,title:'我的'}}"/>
+  <view class="card margin guestCard center">
     <view class="guestAvatar" bindtap="openLogin">
-      <image src="/images/user.svg"/>
+      <image src="/images/user.svg" mode="aspectFit"/>
     </view>
-    <view class="guestLoginBtn" bindtap="openLogin">登录 / 注册</view>
-    <view class="small muted guestDesc">登录后才能点菜、安排今晚吃什么、收藏菜谱、发笔记</view>
+    <view class="guestTitle bold">登录星禾小灶</view>
+    <view class="small muted guestDesc">登录后才能点菜、安排今晚吃什么、收藏菜谱和发笔记</view>
+    <button class="btn guestLoginBtn" bindtap="openLogin">登录 / 注册</button>
   </view>
   <view class="panel list margin guestLinks">
-    <view class="between line" data-page="discover" bindtap="go">
-      <view>
-        <view class="bold">去发现看看</view>
-        <view class="small muted mt4">不登录也能逛，看看大家在做什么</view>
+    <view class="row line menuRow" data-page="discover" bindtap="go">
+      <view class="menuIconBox warm">
+        <image src="/images/discover.svg" mode="aspectFit"/>
       </view>
-      <text class="muted">›</text>
+      <view class="grow menuTitle">去发现看看</view>
+      <text class="menuValue">随便逛逛</text>
+      <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
     </view>
   </view>
 </view>
-<view wx:elif="{{!ready && error}}" class="panel margin between mt8">
+<view wx:elif="{{!ready && error}}">
+  <template is="nav" data="{{nav,title:'我的'}}"/>
+  <view class="panel margin between mt8">
     <view class="small muted grow">{{error}}</view>
     <button class="btn slim ghost" bindtap="refresh">重试</button>
+  </view>
 </view>
 <view wx:else class="bottom">
-  <view wx:if="{{household}}" class="pad20 row mt4">
-    <template is="avatar" data="{{user:user||soloUser,size:120}}"/>
-    <view class="grow">
-      <view style="font-size:44rpx" class="bold ell">{{me || soloName}}</view>
-      <view class="small muted mt4">{{household.name}} · {{members.length}} 口人</view>
+  <view class="meHero">
+    <view class="meNav" style="padding-top:{{nav.top}}px;padding-right:{{nav.right}}px">
+      <view class="navline" style="height:{{nav.height}}px"></view>
+    </view>
+    <view class="meHeroTop">
+      <view class="avatarRing">
+        <template is="avatar" data="{{user:household?(user||soloUser):soloUser,size:132}}"/>
+      </view>
+      <view class="meHeroInfo grow">
+        <view class="meNameLine">
+          <view class="meNameRow grow">
+            <text class="profileName bold ell">{{household ? (me || soloName) : soloName}}</text>
+            <view wx:if="{{household && isOwner}}" class="ownerMark">
+              <image src="/images/check-white.svg" mode="aspectFit"/>
+            </view>
+          </view>
+          <view wx:if="{{household}}" class="heroActionPill" data-page="family" bindtap="go">
+            <image src="/images/family-gold.svg" mode="aspectFit"/>
+            <text>家里人</text>
+          </view>
+          <view wx:else class="heroActionPill" bindtap="openFamilyMode">
+            <image src="/images/family-gold.svg" mode="aspectFit"/>
+            <text>建家庭</text>
+          </view>
+        </view>
+        <view class="meHeroBio ell">{{household ? (household.name + ' · 一起安排每一顿饭') : '一个人的小灶，记录三餐日常'}}</view>
+        <view class="meHeroTags">
+          <text wx:if="{{household}}" class="heroTag">{{members.length}} 口人</text>
+          <text wx:if="{{household}}" class="heroTag">{{isOwner ? '创建人' : '家庭成员'}}</text>
+          <text wx:else class="heroTag">个人模式</text>
+          <text class="heroTag">常备 {{pantry.length}} 样</text>
+        </view>
+      </view>
+    </view>
+    <view class="heroStats">
+      <view wx:for="{{stats}}" wx:key="label" class="heroStat center grow" data-page="{{item.page}}" data-tab="{{item.tab}}" bindtap="stat">
+        <view class="heroStatNum">{{item.value}}</view>
+        <view class="heroStatLabel">{{item.label}}</view>
+      </view>
     </view>
   </view>
-  <view wx:else class="pad20 row mt4">
-    <template is="avatar" data="{{user:soloUser,size:120}}"/>
-    <view class="grow">
-      <view style="font-size:44rpx" class="bold ell">{{soloName}}</view>
-      <view class="small muted mt4">个人模式 · 自己用</view>
+  <block wx:if="{{top.length}}">
+    <view class="section between">
+      <text class="sectionName">家里做得最多</text>
+      <text class="metaTag">按做过次数</text>
     </view>
-  </view>
-  <view class="stats card margin mt16">
-    <view wx:for="{{stats}}" wx:key="label" class="center grow" data-page="{{item.page}}" data-tab="{{item.tab}}" bindtap="stat">
-      <view class="statNumber">{{item.value}}</view>
-      <view class="tiny muted mt4">{{item.label}}</view>
-    </view>
-  </view>
-  <view class="section between">
-    <text class="sectionName">家里做得最多</text>
-    <text class="small muted">按做过次数</text>
-  </view>
-  <view class="panel margin ranks">
-    <block wx:if="{{top.length}}">
+    <view class="panel margin ranks">
       <view wx:for="{{top}}" wx:key="id" class="row rank" bindtap="go" data-page="recipe" data-id="{{item.id}}">
+        <view class="rankNum {{index===0?'first':''}}">{{index+1}}</view>
         <text class="rankLabel ell">{{item.name}}</text>
         <view class="rankTrack grow">
           <view style="width:{{item.width}}%;background:{{item.color}}"/>
         </view>
-        <text class="rankCount">{{item.made}}</text>
+        <text class="rankCount">{{item.made}}<text class="tiny muted"> 次</text></text>
       </view>
-    </block>
-    <view wx:else class="emptyInline">还没做过菜，挑一道试试</view>
-    <view class="tiny muted mt4">颜色是谁的拿手菜</view>
-  </view>
+      <view class="rankNote tiny muted">进度条颜色对应拿手人</view>
+    </view>
+  </block>
   <block wx:if="{{!household}}">
     <view class="section">
       <text class="sectionName">家人</text>
     </view>
-    <view class="panel margin row gap8">
-      <view class="small muted grow" style="line-height:1.6">现在是个人模式，没有家人概念。想和家人一起用，随时能升级成家庭。</view>
-      <button class="btn slim ghost" style="flex-shrink:0" bindtap="openFamilyMode">升级成家庭</button>
+    <view class="panel margin row familyUpgrade">
+      <view class="menuIconBox warm">
+        <image src="/images/menu-family.svg" mode="aspectFit"/>
+      </view>
+      <view class="small muted grow familyDesc">现在是个人模式，想和家人一起点菜和共享菜谱，随时可升级。</view>
+      <button class="btn slim ghost upgradeBtn" bindtap="openFamilyMode">升级家庭</button>
     </view>
   </block>
   <block wx:else>
     <view class="section between" data-page="family" bindtap="go">
       <text class="sectionName">家里人</text>
-      <text class="small muted">管理 ›</text>
+      <view class="minirow small muted">
+        <text>管理</text>
+        <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+      </view>
     </view>
     <view class="panel margin row household" data-page="family" bindtap="go">
-      <view wx:for="{{members}}" wx:key="user_id" class="center">
-        <template is="avatar" data="{{user:item.user,size:88}}"/>
-        <view class="small bold mt6">{{item.display_name}}{{item.self?'（我）':''}}</view>
-        <view class="tiny muted mt4">{{item.cooking_bio || ('拿手 ' + (item.recipeCount || 0) + ' 道')}}</view>
+      <view wx:for="{{members}}" wx:key="user_id" class="memberCell center">
+        <view class="memberAvatar">
+          <template is="avatar" data="{{user:item.user,size:84}}"/>
+        </view>
+        <view class="memberNameRow mt6">
+          <text class="small bold ell">{{item.display_name}}</text>
+          <text wx:if="{{item.self}}" class="selfTag">我</text>
+        </view>
+        <view class="tiny muted mt4 ell memberBio">{{item.cooking_bio || ('拿手 ' + (item.recipeCount || 0) + ' 道')}}</view>
       </view>
     </view>
   </block>
-  <view class="panel list margin mt12">
-    <view wx:for="{{links}}" wx:key="key" class="between line" data-key="{{item.key}}" bindtap="action">
-      <view>
-        <view class="bold {{item.danger ? 'orange' : ''}}">{{item.label}}</view>
-        <view wx:if="{{item.sub}}" class="small muted mt4">{{item.sub}}</view>
+  <view class="panel list margin mt16">
+    <view wx:for="{{links}}" wx:key="key" class="row line menuRow" data-key="{{item.key}}" bindtap="action">
+      <view class="menuIconBox {{item.danger ? 'warm' : ''}}">
+        <image src="{{item.icon || '/images/menu-star.svg'}}" mode="aspectFit"/>
       </view>
-      <text class="muted">›</text>
+      <view class="grow menuTitle {{item.danger ? 'orange' : ''}}">{{item.label}}</view>
+      <text wx:if="{{item.value}}" class="menuValue">{{item.value}}</text>
+      <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
     </view>
   </view>
 </view>
@@ -102,16 +140,21 @@
     <view class="grip"/>
     <view class="between">
       <text class="sectionName">厨房常备 · {{pantry.length}} 样</text>
-      <text class="remove" bindtap="closeSheet">×</text>
+      <view class="remove" bindtap="closeSheet">
+        <image class="closeIcon" src="/images/close.svg" mode="aspectFit"/>
+      </view>
     </view>
     <view class="small muted mt8">这些家里一直有，买菜清单里不算。哪样用完了点一下拿掉，下次就会进清单。</view>
     <view wx:if="{{pantry.length}}" class="chips mt12">
-      <view wx:for="{{pantry}}" wx:key="*this" class="chip on" bindtap="removePantry" data-name="{{item}}">{{item}} ×</view>
+      <view wx:for="{{pantry}}" wx:key="*this" class="chip pantryChip" bindtap="removePantry" data-name="{{item}}">
+        <text>{{item}}</text>
+        <image class="clearIcon" src="/images/close.svg" mode="aspectFit"/>
+      </view>
     </view>
     <view wx:else class="emptyInline">还没有常备食材，在下面加一样吧</view>
-    <view class="row mt12">
+    <view class="row mt16">
       <input class="input grow" placeholder="再加一样，比如 花椒" value="{{pantryName}}" bindinput="inputPantry" bindconfirm="addPantry"/>
-      <button class="btn slim dark" bindtap="addPantry">加上</button>
+      <button class="btn slim dark pantryAddBtn" bindtap="addPantry">加上</button>
     </view>
   </view>
 </view>

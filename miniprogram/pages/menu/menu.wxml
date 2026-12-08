@@ -53,8 +53,14 @@
       </view>
     </view>
     <view class="footer">
-      <button wx:if="{{!arr.completed}}" class="btn ghost" bindtap="changeDish">+ 加一道</button>
-      <button class="btn {{arr.completed?'soft':''}}" bindtap="finish">{{arr.completed?'✓ 已完成 · 看记录卡':'这顿吃完了'}}</button>
+      <button wx:if="{{!arr.completed}}" class="btn ghost" bindtap="changeDish">
+        <image class="btnIcon" src="/images/plus.svg" mode="aspectFit"/>
+        <text>加一道</text>
+      </button>
+      <button class="btn {{arr.completed?'soft':''}}" bindtap="finish">
+        <image wx:if="{{arr.completed}}" class="btnIcon" src="/images/check.svg" mode="aspectFit"/>
+        <text>{{arr.completed?'已完成 · 看记录卡':'这顿吃完了'}}</text>
+      </button>
     </view>
   </block>
   <block wx:else>

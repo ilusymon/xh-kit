@@ -3,7 +3,9 @@
 <block wx:else>
 <template is="nav" data="{{nav,back:true}}"/>
 <view wx:if="{{arr}}" class="withFoot center">
-  <view class="circleOK" style="margin-top:40rpx">✓</view>
+  <view class="circleOK" style="margin-top:40rpx">
+    <image class="circleOkIcon" src="/images/check.svg" mode="aspectFit"/>
+  </view>
   <view class="heading mt16">安排好了</view>
   <view class="muted mt8">{{arr.day}} · {{arr.mealType}} · {{arr.count}} 道 · 共 {{arr.total}} 分钟</view>
   <view class="panel margin" style="margin-top:40rpx">
@@ -16,7 +18,10 @@
       </view>
     </scroll-view>
   </view>
-  <view class="link mt16" data-page="menu" data-id="{{arr.id}}" bindtap="go">看这份清单 ›</view>
+  <view class="minirow inlineCenter link mt16" data-page="menu" data-id="{{arr.id}}" bindtap="go">
+    <text>看这份清单</text>
+    <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+  </view>
   <view class="footer">
     <button class="btn ghost" bindtap="list">查看所有安排</button>
     <button class="btn" data-page="recipes" bindtap="go">继续安排</button>

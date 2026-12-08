@@ -1,6 +1,6 @@
 page {
-  background: #F3F5F2;
-  color: #1B1F1C;
+  background: #F8FAF7;
+  color: #141414;
   font: 30rpx/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-variant-numeric: tabular-nums
 }
@@ -38,7 +38,7 @@ image {
   padding-left: 32rpx;
   padding-bottom: 8rpx;
   box-sizing: content-box;
-  background: #F3F5F2
+  background: #F8FAF7
 }
 
 .nav.overlay {
@@ -79,12 +79,38 @@ image {
   border-radius: 50%
 }
 
-.chevron {
-  width: 17rpx;
-  height: 17rpx;
-  border-left: 4rpx solid;
-  border-bottom: 4rpx solid;
-  transform: rotate(45deg)
+.backIcon {
+  width: 38rpx;
+  height: 38rpx
+}
+
+.closeIcon {
+  width: 30rpx;
+  height: 30rpx
+}
+
+.clearIcon {
+  width: 22rpx;
+  height: 22rpx
+}
+
+.stepIcon {
+  width: 28rpx;
+  height: 28rpx
+}
+
+.checkIcon {
+  width: 26rpx;
+  height: 26rpx
+}
+
+.inlinePlus {
+  width: 26rpx;
+  height: 26rpx
+}
+
+.inlineCenter {
+  justify-content: center
 }
 
 .row, .between {
@@ -167,7 +193,36 @@ image {
 }
 
 .orange {
-  color: #C9430E
+  color: #C44B3F
+}
+
+.brand {
+  color: #3F7D20
+}
+
+.pt-blue {
+  background: #F2F6FC;
+  color: #475874
+}
+
+.pt-rose {
+  background: #F8EFEF;
+  color: #854D47
+}
+
+.pt-lilac {
+  background: #F5F2FB;
+  color: #5B507A
+}
+
+.pt-green {
+  background: #F1F6EC;
+  color: #4E6B40
+}
+
+.pt-amber {
+  background: #FEF7E2;
+  color: #8A6114
 }
 
 .center {
@@ -231,16 +286,18 @@ image {
 .card, .panel {
   background: #fff;
   border-radius: 36rpx;
-  padding: 28rpx
+  padding: 28rpx;
+  border: 2rpx solid #ECEFED
 }
 
 .card {
   padding: 32rpx;
-  box-shadow: 0 2rpx 4rpx #141E140A, 0 16rpx 48rpx #141E140D
+  box-shadow: 0 2rpx 6rpx rgba(20, 30, 20, 0.02), 0 12rpx 32rpx rgba(20, 30, 20, 0.035)
 }
 
 .panel {
-  border-radius: 32rpx
+  border-radius: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(20, 30, 20, 0.02)
 }
 
 .list {
@@ -249,8 +306,8 @@ image {
 }
 
 .line, .recipeRow {
-  padding: 20rpx 0;
-  border-bottom: 2rpx solid #E1E5DF
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #EEF1EC
 }
 
 .line:last-child, .recipeRow:last-child {
@@ -263,20 +320,42 @@ image {
 }
 
 .btn {
-  min-height: 92rpx;
-  border-radius: 24rpx;
-  background: #C9430E;
-  color: white;
-  font-size: 32rpx;
-  font-weight: 800;
+  min-height: 88rpx;
+  border-radius: 22rpx;
+  background: #A2E873;
+  border: 2rpx solid #8CD65C;
+  color: #141414;
+  font-size: 29rpx;
+  font-weight: 700;
   justify-content: center;
+  gap: 10rpx;
   padding: 0 28rpx;
-  line-height: 1.2
+  line-height: 1.2;
+  box-shadow: 0 6rpx 18rpx rgba(130, 205, 82, 0.24)
 }
 
-.btn.ghost, .tile {
-  background: #ECEFEA;
-  color: #1B1F1C
+.btnIcon {
+  width: 30rpx;
+  height: 30rpx;
+  flex-shrink: 0
+}
+
+.iconChevron {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0
+}
+
+.btn.ghost {
+  background: #fff;
+  border: 2rpx solid #E5E8E5;
+  color: #141414;
+  box-shadow: 0 2rpx 6rpx rgba(20, 30, 20, 0.025)
+}
+
+.tile {
+  background: #F1F4F0;
+  color: #141414
 }
 
 .btn.ghost, .btn.outline {
@@ -284,26 +363,35 @@ image {
 }
 
 .btn.dark, .on, .check.checked {
-  background: #1B1F1C;
+  background: #141414;
   color: #fff
+}
+
+.btn.dark {
+  border-color: #141414;
+  box-shadow: 0 4rpx 14rpx rgba(20, 20, 20, 0.14)
 }
 
 .btn.outline {
   background: #fff;
-  border: 2rpx solid #E1E5DF;
-  color: #1B1F1C
+  border: 2rpx solid #E5E8E5;
+  color: #141414;
+  box-shadow: none
 }
 
 .btn.soft, .soft {
-  background: #FDE9E0;
-  color: #C9430E
+  background: #EEF8E6;
+  border-color: #DCF0CD;
+  color: #3D7520;
+  box-shadow: none
 }
 
 .btn.danger {
-  background: #fff;
-  border: 2rpx solid #F3C6B6;
-  color: #C9430E;
-  font-weight: 700
+  background: #FAF0EE;
+  border: 2rpx solid #F0D5D1;
+  color: #C44B3F;
+  font-weight: 700;
+  box-shadow: none
 }
 
 .btn.slim {
@@ -333,6 +421,34 @@ image {
   background: #1B1F1C;
   border-color: #1B1F1C;
   font-weight: 700
+}
+
+.mealTabs {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx;
+  border-radius: 22rpx;
+  background: #F2F4F1
+}
+
+.mealTab {
+  flex: 1;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #5E6760
+}
+
+.mealTab.on {
+  background: #fff;
+  color: #1B1F1C;
+  font-weight: 700;
+  box-shadow: 0 2rpx 10rpx rgba(20, 30, 20, 0.08)
 }
 
 .chips, .wrap {
@@ -418,9 +534,9 @@ image {
 }
 
 .empty image {
-  width: 144rpx;
-  height: 96rpx;
-  margin: 0 auto 20rpx
+  width: 128rpx;
+  height: 128rpx;
+  margin: 0 auto 24rpx
 }
 
 .empty .bold {
@@ -452,16 +568,16 @@ image {
 .add {
   width: 48rpx;
   height: 48rpx;
-  background: #C9430E;
-  color: white;
+  background: #A2E873;
+  color: #141414;
   border-radius: 50%;
   font-size: 36rpx;
   line-height: 1
 }
 
 .add.added {
-  background: #FDE9E0;
-  color: #C9430E;
+  background: #EEF8E6;
+  color: #3D7520;
   font-size: 26rpx
 }
 
@@ -493,22 +609,40 @@ image {
 
 .shopEntry, .tint {
   padding: 18rpx 20rpx;
-  border-radius: 22rpx;
-  background: #FCF1D6;
+  border-radius: 24rpx;
+  background: #FEF7E2;
+  border: 2rpx solid #F5E6B8;
   margin-top: 20rpx
+}
+
+.shopIconBox {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background: #fff;
+  border: 2rpx solid #F3E2B5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0
+}
+
+.shopIconBox image {
+  width: 36rpx;
+  height: 36rpx
 }
 
 .track {
   height: 10rpx;
   border-radius: 6rpx;
   overflow: hidden;
-  background: #E1E5DF;
+  background: rgba(158, 110, 22, 0.14);
   margin-top: 10rpx
 }
 
 .track view {
   height: 100%;
-  background: #C9430E
+  background: #D99B26
 }
 
 .horizontal {
@@ -634,24 +768,29 @@ image {
 .search {
   display: flex;
   align-items: center;
-  gap: 12rpx
+  gap: 14rpx;
+  border: 2rpx solid #E5E9E3;
+  border-radius: 22rpx;
+  box-shadow: 0 2rpx 6rpx rgba(20, 30, 20, 0.025)
 }
 
-.search:before {
-  content: "";
-  width: 22rpx;
-  height: 22rpx;
-  border: 3rpx solid #687069;
-  border-radius: 50%
+.searchIconImg {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0
 }
 
-.search:after {
-  content: "";
-  position: absolute;
-  width: 12rpx;
-  height: 3rpx;
-  background: #687069;
-  transform: translate(21rpx, 12rpx) rotate(45deg)
+.searchClear {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #ECEFEA;
+  color: #687069;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0
 }
 
 .search input {
@@ -804,23 +943,30 @@ image {
   border-radius: 50%;
   width: 100rpx;
   height: 100rpx;
-  background: #C9430E;
-  color: white;
+  background: #A2E873;
+  border: 2rpx solid #8CD65C;
+  color: #141414;
   text-align: center;
   font-size: 54rpx;
-  line-height: 96rpx;
-  box-shadow: 0 8rpx 22rpx #0003
+  line-height: 92rpx;
+  box-shadow: 0 8rpx 22rpx rgba(130, 205, 82, 0.3)
 }
 
 .circleOK {
   width: 128rpx;
   height: 128rpx;
-  line-height: 128rpx;
   margin: 0 auto;
-  background: #E3ECFC;
-  color: #2A62C9;
+  background: #EEF8E6;
+  color: #3D7520;
   border-radius: 50%;
-  font-size: 58rpx
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.circleOkIcon {
+  width: 56rpx;
+  height: 56rpx
 }
 
 .previewCard {
@@ -836,15 +982,16 @@ image {
 }
 
 .mealIcon {
-  width: 88rpx;
-  height: 88rpx;
-  border-radius: 24rpx;
-  background: #E3ECFC;
-  color: #2A62C9;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 22rpx;
+  background: #EFF7E9;
+  color: #3D7520;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800
+  font-weight: 800;
+  font-size: 32rpx
 }
 
 
@@ -868,21 +1015,41 @@ image {
 }
 
 .tint {
-  background: #E3ECFC
+  background: #EFF7E9;
+  border: 2rpx solid #DFEFD4
 }
 
 .recipeRow {
   padding: 24rpx 0
 }
 
+.recipeTitle {
+  font-size: 30rpx;
+  color: #141414
+}
+
+.recipeMins {
+  font-size: 28rpx;
+  color: #141414
+}
+
 .recipeRow .add {
-  width: 64rpx;
-  height: 64rpx;
-  background: #1B1F1C
+  width: 60rpx;
+  height: 60rpx;
+  background: #fff;
+  border: 2rpx solid #E5E8E5;
+  box-shadow: 0 2rpx 6rpx rgba(20, 30, 20, 0.03)
+}
+
+.recipeRow .addIcon {
+  width: 30rpx;
+  height: 30rpx
 }
 
 .recipeRow .added {
-  background: #FDE9E0
+  background: #EEF8E6;
+  border-color: #CFEAC0;
+  box-shadow: none
 }
 
 .card .empty {

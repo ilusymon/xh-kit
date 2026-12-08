@@ -28,7 +28,10 @@
       <text class="tiny muted">{{r.cat}} · {{r.level}}</text>
     </view>
     <view wx:if="{{r.note}}" class="note mt12" style="border-color:{{r.author.color}}">{{r.note}}</view>
-    <view wx:if="{{post}}" class="blue small mt8" data-page="post" data-id="{{post.id}}" bindtap="go">来自笔记「{{post.title}}」 ›</view>
+    <view wx:if="{{post}}" class="minirow blue small mt8" data-page="post" data-id="{{post.id}}" bindtap="go">
+      <text>来自笔记「{{post.title}}」</text>
+      <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+    </view>
     <view class="card mt16">
       <view class="between">
         <text class="bold">用料</text>
@@ -56,7 +59,10 @@
       <image src="/images/star{{r.fav?'-on':''}}.svg"/>{{r.fav?'已收藏':'收藏'}}</view>
     <view class="tool" bindtap="go" data-page="edit" data-id="{{r.id}}">
       <image src="/images/edit.svg"/>编辑</view>
-    <button class="btn {{r.selected?'soft':''}}" data-id="{{r.id}}" bindtap="toggleDish">{{r.selected?'✓ 已在今晚 · 点一下移出':'加入今晚 · '+r.mins+' 分钟'}}</button>
+    <button class="btn {{r.selected?'soft':''}}" data-id="{{r.id}}" bindtap="toggleDish">
+      <image wx:if="{{r.selected}}" class="btnIcon" src="/images/check.svg" mode="aspectFit"/>
+      <text>{{r.selected?'已在今晚 · 点一下移出':'加入今晚 · '+r.mins+' 分钟'}}</text>
+    </button>
   </view>
 </view>
 <block wx:else>

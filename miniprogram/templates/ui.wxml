@@ -2,7 +2,7 @@
   <view class="nav {{back?'subNav':''}} {{overlay?'overlay':''}}" style="padding-top:{{nav.top}}px;padding-right:{{nav.right}}px">
     <view class="navline" style="height:{{nav.height}}px">
       <view wx:if="{{back}}" class="back" bindtap="back">
-        <view class="chevron"/>
+        <image class="backIcon" src="/images/chevron-left.svg" mode="aspectFit"/>
       </view>
       <text class="ell">{{title}}</text>
       <text class="muted small" wx:if="{{sub}}">{{sub}}</text>
@@ -48,27 +48,29 @@
 </template>
 <template name="empty">
   <view class="empty">
-    <image src="/images/pot.svg"/>
+    <image src="/images/pot.svg" mode="aspectFit"/>
     <view class="bold">{{title}}</view>
     <view class="small muted mt6">{{desc}}</view>
   </view>
 </template>
 <template name="recipeRow">
   <view class="row recipeRow" data-page="recipe" data-id="{{r.id}}" bindtap="go">
-    <template is="pic" data="{{r,size:100,radius:50}}"/>
+    <template is="pic" data="{{r,size:108,radius:24}}"/>
     <view class="grow">
       <view class="between">
-        <text class="bold ell">{{r.name}}</text>
-        <text class="bold nowrap">{{r.mins}}
+        <text class="bold ell recipeTitle">{{r.name}}</text>
+        <text class="bold nowrap recipeMins">{{r.mins}}
           <text class="tiny muted"> 分</text>
         </text>
       </view>
       <view class="mt6">
-        <template is="heat" data="{{r,w:300,h:12}}"/>
+        <template is="heat" data="{{r,w:260,h:10}}"/>
       </view>
       <view class="tiny muted ell mt6">{{r.source==='discover'?'来自发现 · '+r.from:r.who+'的做法'}} · {{r.made?'做过 '+r.made+' 次':'还没做过'}}</view>
     </view>
-    <view class="add {{r.selected?'added':''}}" catchtap="toggleDish" data-id="{{r.id}}">{{r.selected?'✓':'+'}}</view>
+    <view class="add {{r.selected?'added':''}}" catchtap="toggleDish" data-id="{{r.id}}">
+      <image class="addIcon" src="/images/{{r.selected?'check':'plus'}}.svg" mode="aspectFit"/>
+    </view>
   </view>
 </template>
 <template name="steps">
@@ -85,14 +87,14 @@
   </view>
 </template>
 <template name="meals">
-  <view class="row gap8">
-    <view wx:for="{{enums.mealTypes}}" wx:key="*this" class="grow chip {{mealType===item?'on':''}}" data-value="{{item}}" bindtap="meal">{{item}}</view>
+  <view class="mealTabs">
+    <view wx:for="{{enums.mealTypes}}" wx:key="*this" class="mealTab {{mealType===item?'on':''}}" data-value="{{item}}" bindtap="meal">{{item}}</view>
   </view>
 </template>
 <template name="draftRows">
   <view class="row line" wx:for="{{rows}}" wx:key="id">
     <view class="row grow" data-page="recipe" data-id="{{item.id}}" bindtap="go">
-      <template is="pic" data="{{r:item,size:84,radius:42}}"/>
+      <template is="pic" data="{{r:item,size:84,radius:20}}"/>
       <view class="grow">
         <view class="bold">{{item.name}}</view>
         <view class="minirow tiny muted mt4">
@@ -102,26 +104,37 @@
     <text wx:if="{{!home}}" class="bold">{{item.mins}}
       <text class="tiny muted"> 分</text>
     </text>
-    <view class="remove" data-id="{{item.id}}" bindtap="toggleDish">×</view>
+    <view class="remove" data-id="{{item.id}}" bindtap="toggleDish">
+      <image class="closeIcon" src="/images/close.svg" mode="aspectFit"/>
+    </view>
   </view>
 </template>
 <template name="shopEntry">
   <view wx:if="{{sh.total}}" class="shopEntry row" data-page="shop" data-arr="{{arrId||''}}" bindtap="go">
-    <image src="/images/basket.svg" style="width:44rpx;height:44rpx"/>
+    <view class="shopIconBox">
+      <image src="/images/basket.svg" mode="aspectFit"/>
+    </view>
     <view class="grow">
       <view class="small bold">买菜清单 · {{sh.left?'还差 '+sh.left+' 样':'都买齐了'}}</view>
       <view class="track">
         <view style="width:{{sh.done/sh.total*100}}%"/>
       </view>
     </view>
-    <text class="muted small">{{sh.done}}/{{sh.total}}　›</text>
+    <view class="minirow muted small">
+      <text>{{sh.done}}/{{sh.total}}</text>
+      <image class="iconChevron" src="/images/chevron-right.svg" mode="aspectFit"/>
+    </view>
   </view>
 </template>
 <template name="stepper">
   <view class="stepper">
-    <view style="opacity:{{value<=1?0.4:1}}" bindtap="adjust" data-delta="-1">−</view>
+    <view style="opacity:{{value<=1?0.4:1}}" bindtap="adjust" data-delta="-1">
+      <image class="stepIcon" src="/images/minus.svg" mode="aspectFit"/>
+    </view>
     <text>{{value}}{{unit}}</text>
-    <view style="opacity:{{value>=12?0.4:1}}" bindtap="adjust" data-delta="1">+</view>
+    <view style="opacity:{{value>=12?0.4:1}}" bindtap="adjust" data-delta="1">
+      <image class="stepIcon" src="/images/plus.svg" mode="aspectFit"/>
+    </view>
   </view>
 </template>
 <template name="waterfall">
@@ -152,7 +165,9 @@
       <view class="grip"/>
       <view class="between">
         <text class="sectionName">{{sheet==='pick'?sheetTitle:'选一张照片'}}</text>
-        <text class="remove" bindtap="closeSheet">×</text>
+        <view class="remove" bindtap="closeSheet">
+          <image class="closeIcon" src="/images/close.svg" mode="aspectFit"/>
+        </view>
       </view>
       <block wx:if="{{sheet==='pick'}}">
         <input wx:if="{{pickHasRecipes}}" class="input mt8" value="{{filter}}" placeholder="搜菜名、食材或作者" bindinput="filterPick"/>
