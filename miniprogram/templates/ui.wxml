@@ -148,9 +148,11 @@
         </view>
         <view class="postCopy">
           <view class="clamp bold">{{item.title}}</view>
+          <view wx:if="{{item.dist!=null}}" class="tiny muted">{{item.dist}} km</view>
+          <view wx:if="{{item.hasRecipe}}" class="tiny muted">附菜谱</view>
           <view class="minirow tiny muted mt8">
             <template is="avatar" data="{{user:item.user,size:36}}"/>
-            <text class="grow ell">{{item.author===me?'我':item.author}}{{item.family?' · 家里人':''}}</text>
+            <text class="grow ell">{{item.self?'我':item.author}}{{item.family?' · 家里人':''}}</text>
             <view data-id="{{item.id}}" catchtap="like" class="minirow">
               <image class="smallHeart" src="/images/heart{{item.liked?'-on':''}}.svg"/>{{item.likes}}</view>
           </view>
@@ -252,4 +254,13 @@
       <button class="btn mt16" bindtap="submitJoinCode">加入</button>
     </view>
   </view>
+</template>
+
+<template name="feedMore">
+  <view wx:if="{{feedError}}" class="center pad">
+    <view class="small muted">{{feedError}}</view>
+    <button class="btn slim ghost" bindtap="moreNotes">重试</button>
+  </view>
+  <view wx:elif="{{loadingMore}}" class="center pad small muted">加载中…</view>
+  <button wx:elif="{{nextCursor}}" class="btn slim ghost" bindtap="moreNotes">加载更多笔记</button>
 </template>

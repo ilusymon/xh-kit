@@ -472,6 +472,7 @@ test('R33–R37 餐次完成冻结快照、归档后可读、同名成员按ID�
           meal: buildMealPayload()
         })
       }
+      if (method === 'GET' && rawPath === '/personal/note-stats') return reply(200, 'OK', '成功', {notes:0, likes:0, favorites:0})
       if (method === 'GET' && rawPath === '/households/10/stats') {
         return reply(200, 'OK', '成功', {
           household_id: '10',

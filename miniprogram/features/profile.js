@@ -18,8 +18,8 @@ function extractToken(raw) {
   return value
 }
 
-function buildLinks(data, household, isOwner = false) {
-  const favN = data.posts.filter(post => post.collected).length + data.recipes.filter(recipe => recipe.fav).length
+function buildLinks(data, household, isOwner = false, noteStats) {
+  const favN = (noteStats?.favorites || 0) + data.recipes.filter(recipe => recipe.fav).length
   const hasData = store.hasUserData(data)
   const links = [{
     label: '我的收藏',
@@ -81,9 +81,7 @@ exports.me = {
     soloName: '我',
     soloUser: store.avatar('我')
   },
-  read(data, ctx = accountContext(), members = this.data.members, serverStats = this.data.serverStats) {
-    const myName = ctx.me || store.actor()
-    const mine = data.posts.filter(post => post.author === myName || (data.demo && post.author === store.seed.app.me))
+  read(data, ctx = accountContext(), members = this.data.members, serverStats = this.data.serverStats, noteStats = this.data.noteStats) {
     const top = serverStats && Array.isArray(serverStats.top_recipes)
       ? serverStats.top_recipes.map(tr => ({
         id: String(tr.recipe_id),
@@ -126,28 +124,29 @@ exports.me = {
         value: cookCount,
         label: '开饭次数'
       }, {
-        value: mine.length,
+        value: noteStats?.notes || 0,
         label: '我的笔记',
         page: 'favs',
         tab: '我的笔记'
       }, {
-        value: mine.reduce((sum, post) => sum + post.likes, 0),
+        value: noteStats?.likes || 0,
         label: '获赞'
       }],
-      links: buildLinks(data, targetHousehold, owner)
+      links: buildLinks(data, targetHousehold, owner, noteStats)
     }
   },
   methods: Object.assign({}, invite, {
     exitHousehold,
     async refresh() {
       await refreshHousehold.call(this, async snapshot => {
-        const [, stats] = await Promise.all([
-          kitchenApi.syncRecipes(store).catch(() => {}),
+        const [, stats, , notes] = await Promise.all([
+          kitchenApi.syncRecipes(store),
           kitchenApi.fetchStats(store).catch(() => null),
-          kitchenApi.fetchPantry(store).catch(() => null)
+          kitchenApi.fetchPantry(store).catch(() => null),
+          getApp().api.request({path: '/personal/note-stats'})
         ])
         const serverStats = stats || (this.householdScope === store.getScope() && this.data.serverStats) || null
-        return {serverStats, ...exports.me.read.call(this, store.get(), accountContext(), snapshot.members, serverStats)}
+        return {serverStats, noteStats: notes.data, ...exports.me.read.call(this, store.get(), accountContext(), snapshot.members, serverStats, notes.data)}
       })
     },
     login() {

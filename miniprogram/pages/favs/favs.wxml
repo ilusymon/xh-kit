@@ -26,12 +26,13 @@
     </block>
   </block>
   <template wx:elif="{{count}}" is="waterfall" data="{{columns,me}}"/>
-  <block wx:else>
+  <block wx:elif="{{!feedError && !loadingMore}}">
     <template is="empty" data="{{title:tab==='我的笔记'?'还没发过笔记':'还没收藏笔记',desc:tab==='我的笔记'?'做完饭来晒一晒':'在「发现」里看到喜欢的点 ★'}}"/>
     <view class="actions">
       <button class="btn" data-page="{{tab==='我的笔记'?'publish':'discover'}}" bindtap="go">{{tab==='我的笔记'?'晒一晒':'去发现'}}</button>
     </view>
   </block>
+  <template wx:if="{{tab!=='收藏的菜谱'}}" is="feedMore" data="{{nextCursor,feedError,loadingMore}}"/>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
 </block>

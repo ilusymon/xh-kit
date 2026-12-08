@@ -10,6 +10,7 @@ import (
 	"github.com/sirupsen/logrus"
 
 	httpapi "xh_kit/backend/internal/api"
+	"xh_kit/backend/internal/community"
 	"xh_kit/backend/internal/household"
 	"xh_kit/backend/internal/logging"
 	"xh_kit/backend/internal/meal"
@@ -60,6 +61,19 @@ func (b Business) Router(db Pinger) *gin.Engine {
 	recipe.NewHandler(b.DB, b.Images, validator).Register(private)
 	meal.NewHandler(b.DB, b.Images, validator).Register(private)
 	shopping.NewHandler(b.DB, validator).Register(private)
+	guests := public.Group("", func(c *gin.Context) {
+		if c.GetHeader("Authorization") != "" {
+			sessions.Authenticate(c)
+			if c.IsAborted() {
+				return
+			}
+		}
+		if b.DB == nil {
+			httpapi.Fail(c, httpapi.InternalError)
+			return
+		}
+	})
+	community.NewHandler(b.DB, b.Images, validator).Register(guests, private)
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 	r.GET("/readyz", func(c *gin.Context) {
 		if db != nil {

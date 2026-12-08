@@ -29,7 +29,7 @@
       <input class="grow" maxlength="20" value="{{title}}" placeholder="填写标题，会有更多人看到" data-field="title" bindinput="type"/>
       <text class="tiny muted">{{title.length}}/20</text>
     </view>
-    <textarea class="textarea mt8" maxlength="-1" placeholder="说说怎么做的、有什么窍门" value="{{body}}" data-field="body" bindinput="type"/>
+    <textarea class="textarea mt8" maxlength="10000" placeholder="说说怎么做的、有什么窍门" value="{{body}}" data-field="body" bindinput="type"/>
     <view class="between mt16">
       <text class="small muted">附上菜谱</text>
       <text class="tiny muted">别人能一键存走</text>
@@ -45,10 +45,11 @@
     <view class="chips mt8">
       <view wx:for="{{channels}}" wx:key="name" class="chip {{item.on?'on':''}}" data-name="{{item.name}}" bindtap="tag">#{{item.name}}</view>
     </view>
+    <button class="btn slim ghost mt16" bindtap="toggleLocation">{{location?'移除位置':'附上当前位置（可选）'}}</button>
     <view class="small muted divider mt16">以「{{identityLabel}}」的身份发布</view>
   </view>
   <view class="footer">
-    <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="publish">发布笔记</button>
+    <button class="btn" loading="{{uploading || posting}}" disabled="{{uploading || posting}}" bindtap="publish">发布笔记</button>
   </view>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

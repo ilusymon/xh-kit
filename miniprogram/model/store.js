@@ -383,10 +383,10 @@ function shopping(rows) {
 const attached = post => byId(post.familyRecipeId) || byId(post.savedAs) || seed.discoverRecipes.find(recipe => recipe.id === post.recipeId)
 
 function postView(post) {
-  const recipe = attached(post);
+  const recipe = post.remote ? post.attachment : attached(post);
   return Object.assign({}, post, {
     pic: image(post.img),
-    family: seed.members.some(member => member.name === post.author),
+    family: !post.remote && seed.members.some(member => member.name === post.author),
     user: avatar(post.author),
     recipe: recipeView(recipe),
     dateText: dateText(post.date),

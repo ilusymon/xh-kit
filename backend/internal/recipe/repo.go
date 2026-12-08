@@ -226,11 +226,7 @@ func repackMealPositions(ctx context.Context, tx *sqlx.Tx, mealID int64) error {
 	if err := tx.SelectContext(ctx, &recipeIDs, "SELECT recipe_id FROM meal_dish WHERE meal_id = ? ORDER BY position", mealID); err != nil {
 		return err
 	}
-	for i, rid := range recipeIDs {
-		if _, err := tx.ExecContext(ctx, "UPDATE meal_dish SET position = ? WHERE meal_id = ? AND recipe_id = ?", -(i + 1), mealID, rid); err != nil {
-			return err
-		}
-	}
+	// Rows are already ordered by position. Moving each one down into the first gap preserves uniqueness.
 	for i, rid := range recipeIDs {
 		if _, err := tx.ExecContext(ctx, "UPDATE meal_dish SET position = ? WHERE meal_id = ? AND recipe_id = ?", i+1, mealID, rid); err != nil {
 			return err

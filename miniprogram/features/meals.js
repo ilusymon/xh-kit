@@ -475,7 +475,8 @@ exports.menu = {
     publish() {
       this.closeSheet()
       navigate('publish', {
-        arr: this.query.id || (this.data.arr && this.data.arr.id),
+        arr: this.data.arr?.id || this.query.id,
+        householdId: this.sharedRecord?.householdId,
         from: 'order'
       })
     },

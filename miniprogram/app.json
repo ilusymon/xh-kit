@@ -57,5 +57,7 @@
       }
     ]
   },
+  "permission": {"scope.userLocation": {"desc": "用于按距离浏览附近笔记，以及在你选择时为笔记附上位置"}},
+  "requiredPrivateInfos": ["getLocation"],
   "sitemapLocation": "sitemap.json"
 }

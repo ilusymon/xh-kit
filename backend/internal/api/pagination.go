@@ -20,7 +20,7 @@ func PageBounds(c *gin.Context, scope string) (int, string, bool) {
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(cursor)
 	prefix, id, ok := strings.Cut(string(raw), "/")
-	if err != nil || !ok || prefix != scope || !validID(id) {
+	if err != nil || !ok || prefix != scope || !ValidID(id) {
 		Fail(c, ValidationError, ErrorDetail{Field: "cursor", Issue: "分页游标无效"})
 		return 0, "", false
 	}
@@ -32,7 +32,8 @@ func nextCursor(scope, id string) *string {
 	return &cursor
 }
 
-func validID(value string) bool {
+// ValidID checks the canonical decimal representation required for resource IDs.
+func ValidID(value string) bool {
 	id, err := strconv.ParseInt(value, 10, 64)
 	return err == nil && id > 0 && strconv.FormatInt(id, 10) == value
 }
@@ -40,7 +41,7 @@ func validID(value string) bool {
 // PathID validates canonical string IDs before a handler passes them to the domain.
 func PathID(c *gin.Context, field, issue string) (string, bool) {
 	id := c.Param(field)
-	if !validID(id) {
+	if !ValidID(id) {
 		Fail(c, ValidationError, ErrorDetail{Field: field, Issue: issue})
 		return "", false
 	}

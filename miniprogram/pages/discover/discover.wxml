@@ -21,16 +21,8 @@
   </scroll-view>
 </view>
 <view class="discoverBody">
-  <scroll-view wx:if="{{tab==='关注'&&following.length}}" scroll-x class="horizontal">
-    <view class="strip follows">
-      <view wx:for="{{following}}" wx:key="name" class="center tiny muted">
-        <template is="avatar" data="{{user:item,size:88}}"/>
-        <view class="mt4">{{item.name}}</view>
-      </view>
-    </view>
-  </scroll-view>
   <template wx:if="{{count}}" is="waterfall" data="{{columns,me}}"/>
-  <block wx:else>
+  <block wx:elif="{{!feedError && !loadingMore}}">
     <template is="empty" data="{{title:emptyTitle,desc:emptyDesc}}"/>
     <view wx:if="{{emptyAction==='login'}}" class="actions">
       <button class="btn ghost" bindtap="goRecommend">去看推荐</button>
@@ -40,6 +32,7 @@
       <button class="btn" bindtap="goRecommend">去看推荐</button>
     </view>
   </block>
+  <template is="feedMore" data="{{nextCursor,feedError,loadingMore}}"/>
 </view>
 <button class="publishFab" bindtap="go" data-page="publish">＋ 晒一晒</button>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

@@ -22,6 +22,7 @@ async function choosePhoto(wx, api) {
   if (sent.statusCode !== 200) throw new Error('存储服务拒绝上传，请重新选图（' + sent.statusCode + '）')
   const {data} = await api.request({path: '/images/' + grant.id + '/completion', method: 'PUT'})
   if (data.object_key !== grant.object_key || !/^https:\/\//.test(data.read_url)) throw new Error('图片地址无效，请重试')
+  if (info.width > 0 && info.height > 0) return {...data, ratio: info.height / info.width}
   return data
 }
 

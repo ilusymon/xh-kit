@@ -132,7 +132,7 @@ module.exports = function(name, options) {
           if (options.start) options.start.call(this, this.query)
           this.started = true
         }
-        if (options.sync && hasSession(getApp().api)) {
+        if (options.sync && (options.publicRead || hasSession(getApp().api))) {
           const error = await this.syncRemote()
           if (error) throw error
         } else {
@@ -158,7 +158,7 @@ module.exports = function(name, options) {
     async syncRemote() {
       if (!options.sync) return
       const ctx = accountContext()
-      if (!ctx.loggedIn) return
+      if (!ctx.loggedIn && !options.publicRead) return
       const seq = this.syncSeq = (this.syncSeq || 0) + 1
       try {
         await options.sync.call(this, ctx)
@@ -318,27 +318,6 @@ module.exports = function(name, options) {
         }
       }
     },
-    like(event) {
-      const id = dataOf(event).id;
-      if (!this.ensureAuth(() => {
-        store.change(data => {
-          const post = data.posts.find(item => item.id === id);
-          if (post && !post.liked) {
-            post.liked = true;
-            post.likes += 1
-          }
-        });
-        this.refresh()
-      })) return;
-      store.change(data => {
-        const post = data.posts.find(item => item.id === id);
-        if (post) {
-          post.liked = !post.liked;
-          post.likes += post.liked ? 1 : -1
-        }
-      });
-      this.refresh()
-    },
     closeSheet() {
       this.afterLogin = null
       this.setData({
@@ -390,7 +369,7 @@ module.exports = function(name, options) {
       this.setData({uploading: true})
       try {
         const photo = await require('./photo').choosePhoto(wx, getApp().api)
-        if (photo) this.setPhoto(photo.read_url, photo.object_key)
+        if (photo) this.setPhoto(photo.read_url, photo.object_key, photo.ratio)
       } catch (error) { toast(error.details?.[0]?.issue || error.message) }
       finally { this.setData({uploading: false}) }
     },
@@ -398,14 +377,8 @@ module.exports = function(name, options) {
       const id = this.query && this.query.id;
       const ctx = accountContext()
       if (name === 'post') {
-        const post = store.get().posts.find(item => item.id === id) || store.seed.posts.find(item => item.id === id);
-        if (post) return {
-          title: post.title,
-          path: url('post', {
-            id
-          }),
-          imageUrl: store.image(post.img)
-        }
+        const post = this.data.post
+        if (post) return {title: post.title, path: url('post', {id}), imageUrl: post.pic}
       }
       if (name === 'recipe') {
         const dish = store.byId(id) || store.seed.recipes.find(item => item.id === id);
