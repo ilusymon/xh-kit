@@ -1,4 +1,5 @@
 const store = require('../../model/store')
+const kitchenApi = require('../../shared/kitchen-api')
 const page = require('../../shared/page')
 const {toast} = page
 const {refreshHousehold, exitHousehold} = require('../../shared/household')
@@ -10,6 +11,34 @@ Page(page('family', {
     exitHousehold,
     async refresh() {
       await refreshHousehold.call(this)
+      if (this.data.loggedIn && this.data.household) {
+        const [stats, , pantry] = await Promise.all([
+          kitchenApi.fetchStats(store).catch(() => null),
+          kitchenApi.syncRecipes(store).catch(() => []),
+          kitchenApi.fetchPantry(store).catch(() => null)
+        ])
+        const allRecipes = store.get().recipes.map(r => store.recipeView(r))
+        const statByUser = new Map((stats && Array.isArray(stats.members) ? stats.members : []).map(m => [String(m.user_id), m]))
+        const enrichedMembers = (this.data.members || []).map(member => {
+          const uid = String(member.user_id)
+          const ms = statByUser.get(uid)
+          const recipes = allRecipes.filter(r => r.specialtyUserId ? String(r.specialtyUserId) === uid : r.who === member.display_name)
+          return Object.assign({}, member, {
+            madeCount: ms ? Number(ms.made_count) || 0 : recipes.reduce((sum, r) => sum + (Number(r.made) || 0), 0),
+            recipeCount: ms ? Number(ms.specialty_count) || 0 : recipes.length,
+            recipes
+          })
+        })
+        const nextHousehold = pantry
+          ? Object.assign({}, this.data.household, { pantry })
+          : this.data.household
+        this.setData({
+          household: nextHousehold,
+          members: enrichedMembers,
+          cookCount: stats ? Number(stats.cook_count) || 0 : store.get().cookCount
+        })
+        return
+      }
       this.setData({cookCount: store.get().cookCount})
     },
     async switchHome(event) {

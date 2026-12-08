@@ -1,11 +1,13 @@
 const store = require('../model/store')
+const kitchenApi = require('../shared/kitchen-api')
 const { hasSession, exitHousehold, isHouseholdOwner } = require('../shared/household')
 const {
   dataOf,
   navigate,
   ask,
   toast,
-  accountContext
+  accountContext,
+  handleHouseholdError
 } = require('../shared/page')
 const invite = require('../shared/invite')
 
@@ -78,27 +80,47 @@ exports.me = {
   read(data, ctx = accountContext()) {
     const myName = ctx.me || store.actor()
     const mine = data.posts.filter(post => post.author === myName || (data.demo && post.author === store.seed.app.me))
-    const top = data.recipes.filter(recipe => recipe.made).sort((left, right) => right.made - left.made).slice(0, 4)
+    const serverStats = this.serverStats || null
+    const top = serverStats && Array.isArray(serverStats.top_recipes)
+      ? serverStats.top_recipes.map(tr => ({
+        id: String(tr.recipe_id),
+        name: tr.name,
+        made: Number(tr.times_cooked) || 0,
+        who: tr.specialty_name || '我'
+      }))
+      : data.recipes.filter(recipe => recipe.made).sort((left, right) => right.made - left.made).slice(0, 4)
     const soloLabel = data.demo ? store.seed.app.me : (ctx.me || '我')
     const targetHousehold = (this.data && this.data.household) || ctx.household
     const owner = Boolean((this.data && this.data.isOwner) || ctx.isOwner || isHouseholdOwner(targetHousehold, ctx.userId, this.data && this.data.members))
+    const recipeCount = serverStats ? Number(serverStats.recipe_count) || 0 : data.recipes.length
+    const cookCount = serverStats ? Number(serverStats.cook_count) || 0 : data.cookCount
+    const statByUser = new Map((serverStats && Array.isArray(serverStats.members) ? serverStats.members : []).map(m => [String(m.user_id), m]))
+    const currentMembers = (this.data && Array.isArray(this.data.members) ? this.data.members : []).map(member => {
+      const ms = statByUser.get(String(member.user_id))
+      if (!ms) return member
+      return Object.assign({}, member, {
+        recipeCount: Number(ms.specialty_count) || 0,
+        madeCount: Number(ms.made_count) || 0
+      })
+    })
     return {
       soloName: soloLabel,
       soloUser: store.avatar(soloLabel),
+      members: currentMembers,
       top: top.map(recipe => ({
         id: recipe.id,
         name: recipe.name,
         made: recipe.made,
         color: store.avatar(recipe.who).color,
-        width: recipe.made / top[0].made * 100
+        width: top[0] && top[0].made ? recipe.made / top[0].made * 100 : 0
       })),
       pantry: data.pantry,
       stats: [{
-        value: data.recipes.length,
+        value: recipeCount,
         label: '家里菜谱',
         page: 'recipes'
       }, {
-        value: data.cookCount,
+        value: cookCount,
         label: '开饭次数'
       }, {
         value: mine.length,
@@ -116,6 +138,16 @@ exports.me = {
     exitHousehold,
     async refresh() {
       await require('../shared/household').refreshHousehold.call(this)
+      if (this.data.loggedIn) {
+        const [, stats] = await Promise.all([
+          kitchenApi.syncRecipes(store).catch(() => {}),
+          kitchenApi.fetchStats(store).catch(() => null),
+          kitchenApi.fetchPantry(store).catch(() => null)
+        ])
+        this.serverStats = stats
+      } else {
+        this.serverStats = null
+      }
       const ctx = accountContext()
       const household = this.data.household
       const next = exports.me.read.call(this, store.get(), Object.assign({}, ctx, {
@@ -214,10 +246,23 @@ exports.me = {
         pantryName: event.detail.value
       })
     },
-    addPantry() {
+    async addPantry() {
       const name = this.data.pantryName.trim();
       if (!name) return;
       if (store.get().pantry.includes(name)) return toast('已经在常备里了');
+      const { api, hid } = await kitchenApi.resolveKitchenContext(store)
+      if (api && hid) {
+        try {
+          await kitchenApi.addPantry(store, name)
+          this.setData({ pantryName: '' })
+          this.setData(exports.me.read.call(this, store.get()))
+          toast('已加入厨房常备')
+        } catch (error) {
+          await handleHouseholdError(this, error)
+          toast(error.details?.[0]?.issue || error.message)
+        }
+        return
+      }
       store.change(data => {
         data.pantry.push(name)
       });
@@ -226,10 +271,22 @@ exports.me = {
       });
       this.setData(exports.me.read.call(this, store.get()))
     },
-    removePantry(event) {
+    async removePantry(event) {
       const {
         name
       } = dataOf(event);
+      const { api, hid } = await kitchenApi.resolveKitchenContext(store)
+      if (api && hid) {
+        try {
+          await kitchenApi.removePantry(store, name)
+          this.setData(exports.me.read.call(this, store.get()))
+          toast(name + ' 不再算常备')
+        } catch (error) {
+          await handleHouseholdError(this, error)
+          toast(error.details?.[0]?.issue || error.message)
+        }
+        return
+      }
       store.change(data => {
         data.pantry = data.pantry.filter(item => item !== name)
       });

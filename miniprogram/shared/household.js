@@ -76,12 +76,16 @@ async function refreshHousehold() {
     const myself = members.find(row => row.self)
     const me = myself?.display_name || ''
     store.setAuthor(me)
+    const prevPersonal = app && app.account && app.account.personalKitchen && app.account.personalKitchen.ownerUserId === id
+      ? app.account.personalKitchen
+      : null
     const snapshot = {
       loggedIn: true,
       ready: true,
       error: '',
       homes,
       household,
+      personalKitchen: prevPersonal,
       isOwner,
       members,
       me,

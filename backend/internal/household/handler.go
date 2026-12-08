@@ -19,6 +19,7 @@ func NewHandler(db *sqlx.DB, validator api.Validator) Handler {
 }
 
 func (h Handler) Register(private *gin.RouterGroup) {
+	private.GET("/personal/kitchen", h.personalKitchen)
 	homes := private.Group("/households")
 	homes.GET("/current", h.current)
 	homes.GET("", h.list)
@@ -39,6 +40,15 @@ func (h Handler) Register(private *gin.RouterGroup) {
 
 func (h Handler) current(c *gin.Context) {
 	result, err := h.service.current(c.Request.Context(), api.UserID(c))
+	if err != nil {
+		api.FailError(c, err)
+		return
+	}
+	api.OK(c, "成功", result)
+}
+
+func (h Handler) personalKitchen(c *gin.Context) {
+	result, err := h.service.personalKitchen(c.Request.Context(), api.UserID(c))
 	if err != nil {
 		api.FailError(c, err)
 		return

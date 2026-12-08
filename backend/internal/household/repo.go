@@ -9,6 +9,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
+	"xh_kit/backend/internal/apperr"
 	"xh_kit/backend/internal/token"
 )
 
@@ -18,7 +19,7 @@ func firstHousehold(ctx context.Context, tx *sqlx.Tx, user string) (*Household, 
 	var h Household
 	err := tx.GetContext(ctx, &h, `SELECT h.id,h.name,`+ownerIDExpr+` AS owner_id FROM household h JOIN household_member m ON m.household_id=h.id
  LEFT JOIN household_selection hs ON hs.user_id=m.user_id AND hs.household_id=h.id
- WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL ORDER BY (hs.user_id IS NOT NULL) DESC,h.id LIMIT 1`, user)
+ WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL AND h.is_personal=0 ORDER BY (hs.user_id IS NOT NULL) DESC,h.id LIMIT 1`, user)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -26,6 +27,56 @@ func firstHousehold(ctx context.Context, tx *sqlx.Tx, user string) (*Household, 
 		return nil, err
 	}
 	return &h, loadPantry(ctx, tx, &h)
+}
+
+func findPersonalKitchen(ctx context.Context, tx *sqlx.Tx, user string) (*PersonalKitchen, error) {
+	var row struct {
+		ID      string `db:"id"`
+		Name    string `db:"name"`
+		OwnerID string `db:"owner_id"`
+		Display string `db:"display_name"`
+	}
+	err := tx.GetContext(ctx, &row, `SELECT CAST(h.id AS CHAR) AS id, h.name, `+ownerIDExpr+` AS owner_id, m.display_name
+ FROM household h JOIN household_member m ON m.household_id=h.id AND m.user_id=h.owner_id
+ WHERE h.owner_id=? AND h.is_personal=1 AND h.dissolved_at IS NULL AND m.left_at IS NULL LIMIT 1`, user)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	pantry := []string{}
+	if err := tx.SelectContext(ctx, &pantry, `SELECT i.name FROM household_pantry p JOIN ingredient i ON i.id=p.ingredient_id
+ WHERE p.household_id=? ORDER BY i.id`, row.ID); err != nil {
+		return nil, err
+	}
+	return &PersonalKitchen{
+		Summary:     Summary{ID: row.ID, Name: row.Name, OwnerID: row.OwnerID},
+		IsPersonal:  true,
+		DisplayName: row.Display,
+		Pantry:      pantry,
+	}, nil
+}
+
+func insertPersonalKitchen(ctx context.Context, tx *sqlx.Tx, user string) (*PersonalKitchen, error) {
+	const name = "我的小灶"
+	const display = "我"
+	res, err := tx.ExecContext(ctx, "INSERT INTO household(name,owner_id,is_personal) VALUES(?,?,1)", name, user)
+	if err != nil {
+		return nil, err
+	}
+	idNum, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+	id := strconv.FormatInt(idNum, 10)
+	if err := insertMember(ctx, tx, id, user, display); err != nil {
+		return nil, err
+	}
+	if _, err := tx.ExecContext(ctx, "INSERT INTO household_pantry(household_id,ingredient_id) SELECT ?,id FROM ingredient WHERE default_pantry=1", idNum); err != nil {
+		return nil, err
+	}
+	return findPersonalKitchen(ctx, tx, user)
 }
 
 func loadPantry(ctx context.Context, tx *sqlx.Tx, h *Household) error {
@@ -65,8 +116,13 @@ func insertHousehold(ctx context.Context, tx *sqlx.Tx, user, name, display strin
 func listHouseholds(ctx context.Context, db *sqlx.DB, user, after string, limit int) ([]Summary, error) {
 	var rows []Summary
 	err := db.SelectContext(ctx, &rows, `SELECT h.id,h.name,`+ownerIDExpr+` AS owner_id FROM household h JOIN household_member m ON m.household_id=h.id
- WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL AND h.id>? ORDER BY h.id LIMIT ?`, user, after, limit)
+ WHERE m.user_id=? AND m.left_at IS NULL AND h.dissolved_at IS NULL AND h.is_personal=0 AND h.id>? ORDER BY h.id LIMIT ?`, user, after, limit)
 	return rows, err
+}
+
+func ensureFamilyHousehold(ctx context.Context, tx *sqlx.Tx, id string) error {
+	var found string
+	return tx.GetContext(ctx, &found, "SELECT id FROM household WHERE id=? AND dissolved_at IS NULL AND is_personal=0", id)
 }
 
 func lockMembership(ctx context.Context, tx *sqlx.Tx, id, user string) error {
@@ -77,7 +133,7 @@ func lockMembership(ctx context.Context, tx *sqlx.Tx, id, user string) error {
 
 func readHousehold(ctx context.Context, tx *sqlx.Tx, id string) (Household, error) {
 	h := Household{Summary: Summary{ID: id}}
-	if err := tx.QueryRowContext(ctx, "SELECT h.name,"+ownerIDExpr+" AS owner_id FROM household h WHERE h.id=? AND h.dissolved_at IS NULL", id).
+	if err := tx.QueryRowContext(ctx, "SELECT h.name,"+ownerIDExpr+" AS owner_id FROM household h WHERE h.id=? AND h.dissolved_at IS NULL AND h.is_personal=0", id).
 		Scan(&h.Name, &h.OwnerID); err != nil {
 		return Household{}, err
 	}
@@ -130,7 +186,7 @@ func findInvite(ctx context.Context, q sqlx.QueryerContext, value string) (Invit
 	return inv, err
 }
 
-func lockHouseholdMemberForWrite(ctx context.Context, tx *sqlx.Tx, id, user string) (string, error) {
+func lockKitchenMemberForWrite(ctx context.Context, tx *sqlx.Tx, id, user string) (string, error) {
 	var ownerID string
 	if err := tx.GetContext(ctx, &ownerID, "SELECT "+ownerIDExpr+" AS owner_id FROM household h WHERE h.id=? AND h.dissolved_at IS NULL FOR UPDATE", id); err != nil {
 		return "", err
@@ -140,6 +196,24 @@ func lockHouseholdMemberForWrite(ctx context.Context, tx *sqlx.Tx, id, user stri
 		return "", err
 	}
 	return ownerID, nil
+}
+
+func lockHouseholdMemberForWrite(ctx context.Context, tx *sqlx.Tx, id, user string) (string, error) {
+	var row struct {
+		OwnerID    string `db:"owner_id"`
+		IsPersonal bool   `db:"is_personal"`
+	}
+	if err := tx.GetContext(ctx, &row, "SELECT "+ownerIDExpr+" AS owner_id, h.is_personal FROM household h WHERE h.id=? AND h.dissolved_at IS NULL FOR UPDATE", id); err != nil {
+		return "", err
+	}
+	var member string
+	if err := tx.GetContext(ctx, &member, "SELECT user_id FROM household_member WHERE household_id=? AND user_id=? AND left_at IS NULL FOR UPDATE", id, user); err != nil {
+		return "", err
+	}
+	if row.IsPersonal {
+		return "", apperr.ErrNotFound
+	}
+	return row.OwnerID, nil
 }
 
 func markMemberLeft(ctx context.Context, tx *sqlx.Tx, id, user string) error {

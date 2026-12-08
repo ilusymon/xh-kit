@@ -74,4 +74,4 @@
     <button class="btn" data-page="discover" bindtap="go">去发现</button>
   </view>
 </block>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

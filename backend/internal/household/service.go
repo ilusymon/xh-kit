@@ -23,6 +23,35 @@ func (s service) current(ctx context.Context, user string) (*Household, error) {
 	})
 }
 
+func (s service) personalKitchen(ctx context.Context, user string) (PersonalKitchen, error) {
+	found, err := database.InTx(ctx, s.db, &sql.TxOptions{ReadOnly: true}, func(tx *sqlx.Tx) (*PersonalKitchen, error) {
+		return findPersonalKitchen(ctx, tx, user)
+	})
+	if err != nil {
+		return PersonalKitchen{}, err
+	}
+	if found != nil {
+		return *found, nil
+	}
+	return database.InTx(ctx, s.db, nil, func(tx *sqlx.Tx) (PersonalKitchen, error) {
+		if err := lockUser(ctx, tx, user); err != nil {
+			return PersonalKitchen{}, err
+		}
+		existing, err := findPersonalKitchen(ctx, tx, user)
+		if err != nil {
+			return PersonalKitchen{}, err
+		}
+		if existing != nil {
+			return *existing, nil
+		}
+		created, err := insertPersonalKitchen(ctx, tx, user)
+		if err != nil || created == nil {
+			return PersonalKitchen{}, err
+		}
+		return *created, nil
+	})
+}
+
 type creation struct {
 	household *Household
 	created   bool
@@ -74,6 +103,24 @@ func WithMember[T any](ctx context.Context, db *sqlx.DB, id, user string, action
 	})
 }
 
+// WithMemberWrite serializes writes within a household while verifying the caller's active membership.
+func WithMemberWrite[T any](ctx context.Context, db *sqlx.DB, id, user string, action func(*sqlx.Tx) (T, error)) (T, error) {
+	return database.InTx(ctx, db, nil, func(tx *sqlx.Tx) (T, error) {
+		var zero T
+		if _, err := lockKitchenMemberForWrite(ctx, tx, id, user); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return zero, fmt.Errorf("check household membership: %w", apperr.ErrForbidden)
+			}
+			return zero, err
+		}
+		result, err := action(tx)
+		if errors.Is(err, sql.ErrNoRows) {
+			return zero, fmt.Errorf("write household resource: %w", apperr.ErrNotFound)
+		}
+		return result, err
+	})
+}
+
 func (s service) get(ctx context.Context, id, user string) (Household, error) {
 	return WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) (Household, error) {
 		return readHousehold(ctx, tx, id)
@@ -82,18 +129,27 @@ func (s service) get(ctx context.Context, id, user string) (Household, error) {
 
 func (s service) member(ctx context.Context, id, user, target string) (Member, error) {
 	return WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) (Member, error) {
+		if err := ensureFamilyHousehold(ctx, tx, id); err != nil {
+			return Member{}, err
+		}
 		return readMember(ctx, tx, id, target)
 	})
 }
 
 func (s service) members(ctx context.Context, id, user, after string, limit int) ([]Member, error) {
 	return WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) ([]Member, error) {
+		if err := ensureFamilyHousehold(ctx, tx, id); err != nil {
+			return nil, err
+		}
 		return listMembers(ctx, tx, id, after, limit)
 	})
 }
 
 func (s service) selectHousehold(ctx context.Context, id, user string) error {
 	_, err := WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) (struct{}, error) {
+		if err := ensureFamilyHousehold(ctx, tx, id); err != nil {
+			return struct{}{}, err
+		}
 		return struct{}{}, saveSelection(ctx, tx, id, user)
 	})
 	return err
@@ -135,6 +191,9 @@ func (s service) dissolve(ctx context.Context, id, user string) error {
 
 func (s service) invite(ctx context.Context, id, user string) (Invitation, error) {
 	return WithMember(ctx, s.db, id, user, func(tx *sqlx.Tx) (Invitation, error) {
+		if err := ensureFamilyHousehold(ctx, tx, id); err != nil {
+			return Invitation{}, err
+		}
 		value, err := token.New()
 		if err != nil {
 			return Invitation{}, err

@@ -40,4 +40,4 @@
   </block>
 </view>
 <button class="publishFab" bindtap="go" data-page="publish">＋ 晒一晒</button>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

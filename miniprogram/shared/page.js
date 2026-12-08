@@ -1,7 +1,8 @@
 const store = require('../model/store')
 const { hasSession } = require('./household')
+const kitchenApi = require('./kitchen-api')
 const tabs = ['index', 'recipes', 'discover', 'me']
-const authPages = ['edit', 'publish', 'confirm', 'favs', 'family']
+const authPages = ['edit', 'publish', 'confirm', 'schedule', 'menu', 'favs', 'family']
 const url = (page, params = {}) => '/pages/' + page + '/' + page + Object.keys(params).filter(key => params[key] != null && params[key] !== '').map((key, index) => (index ? '&' : '?') + key + '=' + encodeURIComponent(params[key])).join('')
 const toast = title => wx.showToast({
   title,
@@ -19,6 +20,13 @@ const ask = (title, content, confirmText, action) => wx.showModal({
 const dataOf = event => event.currentTarget.dataset
 const photos = [...new Set(store.seed.recipes.concat(store.seed.discoverRecipes).map(recipe => recipe.img).filter(Boolean))]
 
+function extractInviteToken(raw) {
+  const value = String(raw || '').trim()
+  const match = value.match(/[?&]token=([A-Za-z0-9_-]{43})/)
+  if (match) return match[1]
+  return value
+}
+
 function accountContext() {
   const app = typeof getApp === 'function' ? getApp() : null
   const loggedIn = hasSession(app && app.api)
@@ -29,7 +37,7 @@ function accountContext() {
   const me = loggedIn ? store.actor() : ''
   const familyTitle = !loggedIn ? store.seed.app.name : household ? household.name : (app && app.account && app.account.me ? app.account.me + '的小灶' : (data.demo ? store.seed.app.familyName : '我的小灶'))
   const familyLabel = household ? household.name : (data.demo ? store.seed.app.family : '我的小灶')
-  return { loggedIn, userId, household, isOwner, me: me || '我', familyTitle, familyLabel }
+  return { loggedIn, userId: String(userId || ''), household, isOwner, me: me || '我', familyTitle, familyLabel }
 }
 
 function pickEmptyMessage(hasRecipes, filter) {
@@ -46,6 +54,15 @@ function navigate(page, params, replace) {
     url: url(page, params)
   })
 }
+
+async function handleHouseholdError(page, error) {
+  const app = typeof getApp === 'function' ? getApp() : null
+  if (error && error.code === 'HOUSEHOLD_FORBIDDEN' && app && typeof app.syncHousehold === 'function') {
+    await app.syncHousehold().catch(() => {})
+    page.refresh()
+  }
+}
+
 module.exports = function(name, options) {
   return Object.assign({
     data: Object.assign({
@@ -61,10 +78,13 @@ module.exports = function(name, options) {
       })),
       loggedIn: false,
       loggingIn: false,
+      userId: '',
+      hasHousehold: false,
       me: '我',
       familyTitle: store.seed.app.name,
       familyLabel: '我的小灶',
       sheet: '',
+      inviteCode: '',
       filter: '',
       pickHasRecipes: false,
       pickEmptyText: '',
@@ -96,14 +116,39 @@ module.exports = function(name, options) {
       if (options.start) options.start.call(this, this.query)
       this.loadingPage = false
       this.refresh()
+      if (typeof this.syncRemote === 'function') {
+        await this.syncRemote()
+      }
     },
-    onShow() {
-      if (!this.loadingPage) this.refresh()
+    async onShow() {
+      if (!this.loadingPage) {
+        this.refresh()
+        if (typeof this.syncRemote === 'function') {
+          await this.syncRemote()
+        }
+      }
+    },
+    async syncRemote() {
+      if (!options.sync) return
+      const ctx = accountContext()
+      if (!ctx.loggedIn) return
+      const seq = this.syncSeq = (this.syncSeq || 0) + 1
+      try {
+        await options.sync.call(this, ctx)
+        if (seq === this.syncSeq) this.refresh()
+      } catch (error) {
+        await handleHouseholdError(this, error)
+        if (seq === this.syncSeq && options.onSyncError) {
+          options.onSyncError.call(this, error)
+        }
+      }
     },
     refresh() {
       const ctx = accountContext()
       this.setData(Object.assign({
         loggedIn: ctx.loggedIn,
+        userId: ctx.userId,
+        hasHousehold: Boolean(ctx.household),
         me: ctx.me,
         familyTitle: ctx.familyTitle,
         familyLabel: ctx.familyLabel
@@ -115,8 +160,32 @@ module.exports = function(name, options) {
       this.setData({ sheet: 'login' })
       return false
     },
+    ensureHousehold(afterReady) {
+      return this.ensureAuth(afterReady)
+    },
     openLogin() {
       this.ensureAuth()
+    },
+    openFamilyMode() {
+      if (!this.ensureAuth(() => this.openFamilyMode())) return
+      this.setData({ sheet: 'familyMode', inviteCode: '' })
+    },
+    goCreateFamily() {
+      this.closeSheet()
+      navigate('family')
+    },
+    openJoinFamily() {
+      this.setData({ sheet: 'joinFamily', inviteCode: '' })
+    },
+    inputInviteCode(event) {
+      this.setData({ inviteCode: event.detail.value })
+    },
+    submitJoinCode() {
+      const token = extractInviteToken(this.data.inviteCode)
+      if (!token) return toast('先输入邀请码')
+      if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return toast('邀请码格式无效，请粘贴完整邀请码')
+      this.closeSheet()
+      navigate('invite', { token })
     },
     async confirmLogin() {
       if (this.data.loggingIn) return
@@ -127,6 +196,9 @@ module.exports = function(name, options) {
         this.afterLogin = null
         this.setData({ loggingIn: false, sheet: '' })
         await this.refresh()
+        if (typeof this.syncRemote === 'function') {
+          await this.syncRemote()
+        }
         toast('登录成功')
         if (next) next()
       } catch (error) {
@@ -152,6 +224,7 @@ module.exports = function(name, options) {
         tab,
         from,
         arr,
+        share,
         initialName,
         who
       } = dataOf(event);
@@ -160,34 +233,62 @@ module.exports = function(name, options) {
         tab,
         from,
         arr,
+        share,
         name: initialName,
         who
       }
       if (authPages.includes(page) && !this.ensureAuth(() => navigate(page, params))) return
       navigate(page, params)
     },
-    toggleDish(event) {
-      const {
-        id
-      } = dataOf(event), recipe = store.byId(id);
-      if (!recipe) return;
+    async toggleDish(event) {
+      const id = String(dataOf(event).id || '')
+      if (!id) return
+      if (!this.ensureAuth(() => this.toggleDish(event))) return
+      const recipe = store.byId(id)
+      if (!recipe) return
       const already = store.get().tonight.some(dish => dish.id === id)
-      if (!already && !this.ensureAuth(() => {
-        const current = store.byId(id)
-        if (!current) return
-        store.change(data => store.toggle(data.tonight, id))
-        this.refresh()
-        toast(current.name + ' 加进这一餐了')
-      })) return;
-      store.change(data => store.toggle(data.tonight, id));
-      this.refresh();
+      const targetSelected = !already
+      const { api, hid } = await kitchenApi.resolveKitchenContext(store)
+      if (api && hid) {
+        if (this.togglingDish === id) return
+        this.togglingDish = id
+        try {
+          await kitchenApi.setDraftDish(store, id, targetSelected)
+          if (typeof this.invalidateConfirmSubmission === 'function') {
+            this.invalidateConfirmSubmission()
+          }
+          this.refresh()
+          toast(recipe.name + (targetSelected ? ' 加进这一餐了' : ' 已移出'))
+        } catch (error) {
+          await handleHouseholdError(this, error)
+          toast(error.details?.[0]?.issue || error.message)
+        } finally {
+          if (this.togglingDish === id) this.togglingDish = ''
+        }
+        return
+      }
+      store.change(data => store.toggle(data.tonight, id))
+      this.refresh()
       toast(recipe.name + (store.get().tonight.some(dish => dish.id === id) ? ' 加进这一餐了' : ' 已移出'))
     },
-    meal(event) {
+    async meal(event) {
+      const value = dataOf(event).value
       store.change(data => {
-        data.mealType = dataOf(event).value
-      });
+        data.mealType = value
+      })
+      if (typeof this.invalidateConfirmSubmission === 'function') {
+        this.invalidateConfirmSubmission()
+      }
       this.refresh()
+      const { api, hid } = await kitchenApi.resolveKitchenContext(store)
+      if (api && hid && name !== 'confirm') {
+        try {
+          await kitchenApi.patchDraftMeta(store, { mealType: value })
+          this.refresh()
+        } catch (error) {
+          await handleHouseholdError(this, error)
+        }
+      }
     },
     like(event) {
       const id = dataOf(event).id;
@@ -241,7 +342,7 @@ module.exports = function(name, options) {
       })
     },
     pick(event) {
-      const id = dataOf(event).id;
+      const id = String(dataOf(event).id || '');
       this.closeSheet();
       if (this.pickHandler) this.pickHandler(id)
     },
@@ -305,5 +406,7 @@ Object.assign(module.exports, {
   dataOf,
   photos,
   accountContext,
-  pickEmptyMessage
+  pickEmptyMessage,
+  extractInviteToken,
+  handleHouseholdError
 })

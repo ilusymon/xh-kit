@@ -31,4 +31,4 @@
     </view>
   </block>
 </view>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

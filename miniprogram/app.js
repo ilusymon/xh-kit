@@ -4,7 +4,7 @@ const store = require('./model/store')
 const { applyScope, hasSession, listAll, enrichMembers, isHouseholdOwner } = require('./shared/household')
 
 function guestAccount() {
-  return { loggedIn: false, ready: true, error: '', homes: [], household: null, isOwner: false, members: [], me: '', user: null }
+  return { loggedIn: false, ready: true, error: '', homes: [], household: null, personalKitchen: null, isOwner: false, members: [], me: '', user: null }
 }
 
 App({
@@ -45,12 +45,16 @@ App({
       const myself = members.find(row => row.self)
       const me = myself?.display_name || ''
       store.setAuthor(me)
+      const prevPersonal = this.account && this.account.personalKitchen && this.account.personalKitchen.ownerUserId === id
+        ? this.account.personalKitchen
+        : null
       this.account = {
         loggedIn: true,
         ready: true,
         error: '',
         homes,
         household,
+        personalKitchen: prevPersonal,
         isOwner,
         members,
         me,

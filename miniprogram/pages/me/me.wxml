@@ -93,46 +93,8 @@
     </view>
   </view>
 </view>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
 <template is="inviteSheet" data="{{sheet,invitation}}"/>
-<view wx:if="{{sheet==='familyMode'}}" class="mask" bindtap="closeSheet">
-  <view class="sheet" catchtap="noop">
-    <view class="grip"/>
-    <view class="between">
-      <text class="sectionName">开启家庭模式</text>
-      <text class="remove" bindtap="closeSheet">×</text>
-    </view>
-    <view class="small muted mt6">和家人一起点今晚吃什么、一起维护菜谱。</view>
-    <view class="row modeOpt" bindtap="goCreateFamily">
-      <view class="modeIcon">＋</view>
-      <view class="grow">
-        <view class="bold">创建一个家庭</view>
-        <view class="tiny muted mt4">给家庭起个名字，之后邀请家人加入</view>
-      </view>
-      <text class="muted">›</text>
-    </view>
-    <view class="row modeOpt" bindtap="openJoinFamily">
-      <view class="modeIcon">✓</view>
-      <view class="grow">
-        <view class="bold">输入邀请码加入</view>
-        <view class="tiny muted mt4">家人已经在用，加入他们的家庭</view>
-      </view>
-      <text class="muted">›</text>
-    </view>
-  </view>
-</view>
-<view wx:if="{{sheet==='joinFamily'}}" class="mask" bindtap="closeSheet">
-  <view class="sheet" catchtap="noop">
-    <view class="grip"/>
-    <view class="between">
-      <text class="sectionName">输入邀请码</text>
-      <text class="remove" bindtap="closeSheet">×</text>
-    </view>
-    <view class="small muted mt6" style="line-height:1.5">家人分享给你的邀请卡片里有邀请码，也可以直接点微信里的卡片加入。</view>
-    <input class="input mt12 center" placeholder="粘贴邀请码" value="{{inviteCode}}" bindinput="inputInviteCode" bindconfirm="submitJoinCode"/>
-    <button class="btn mt16" bindtap="submitJoinCode">加入</button>
-  </view>
-</view>
 <view wx:if="{{sheet==='pantry'}}" class="mask" bindtap="closeSheet">
   <view class="sheet" catchtap="noop">
     <view class="grip"/>

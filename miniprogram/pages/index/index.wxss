@@ -1,0 +1,34 @@
+.indexPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pickWrapFill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pickWrapFill .pickCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pickWrapFill .pickEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 48rpx;
+}
+
+.pickWrapFill .empty {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.pickWrapFill .empty + .actions {
+  margin-bottom: 0;
+}

@@ -43,6 +43,7 @@ const (
 	IdempotencyConflict       ErrorCode = "IDEMPOTENCY_CONFLICT"
 	EmptyDraft                ErrorCode = "EMPTY_DRAFT"
 	RecipeNameTaken           ErrorCode = "RECIPE_NAME_TAKEN"
+	MealCompleted             ErrorCode = "MEAL_COMPLETED"
 	InviteInvalid             ErrorCode = "INVITE_INVALID"
 	InternalError             ErrorCode = "INTERNAL_ERROR"
 )
@@ -69,6 +70,8 @@ func errorDefaults(code ErrorCode) (int, string, bool) {
 		return http.StatusConflict, "请先向草稿添加菜谱", true
 	case RecipeNameTaken:
 		return http.StatusConflict, "家中已有同名菜谱", true
+	case MealCompleted:
+		return http.StatusConflict, "该餐次已完成，不能再改菜", true
 	case InviteInvalid:
 		return http.StatusGone, "邀请已失效，请联系家人重新分享", true
 	default:

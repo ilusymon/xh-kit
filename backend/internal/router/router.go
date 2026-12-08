@@ -12,8 +12,11 @@ import (
 	httpapi "xh_kit/backend/internal/api"
 	"xh_kit/backend/internal/household"
 	"xh_kit/backend/internal/logging"
+	"xh_kit/backend/internal/meal"
 	"xh_kit/backend/internal/photos"
+	"xh_kit/backend/internal/recipe"
 	"xh_kit/backend/internal/session"
+	"xh_kit/backend/internal/shopping"
 )
 
 type Pinger interface{ PingContext(context.Context) error }
@@ -54,6 +57,9 @@ func (b Business) Router(db Pinger) *gin.Engine {
 	sessions.Register(public, private)
 	household.NewHandler(b.DB, validator).Register(private)
 	photos.NewHandler(b.DB, b.Images, validator).Register(private)
+	recipe.NewHandler(b.DB, b.Images, validator).Register(private)
+	meal.NewHandler(b.DB, b.Images, validator).Register(private)
+	shopping.NewHandler(b.DB, validator).Register(private)
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok"}) })
 	r.GET("/readyz", func(c *gin.Context) {
 		if db != nil {

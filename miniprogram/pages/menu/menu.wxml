@@ -1,7 +1,13 @@
 <import src="../../templates/ui.wxml"/>
 <template is="nav" data="{{nav,back:true,title:arr?arr.day+' · '+arr.mealType:'清单',sub:arr?arr.count+' 道 · 共 '+arr.total+' 分':''}}"/>
-<view wx:if="{{arr}}" class="withFoot">
-  <view class="margin">
+<block wx:if="{{shareBlocked}}">
+  <template is="empty" data="{{title:'无法查看这份餐单',desc:shareBlocked}}"/>
+  <view class="actions">
+    <button class="btn" data-page="index" bindtap="go">回首页</button>
+  </view>
+</block>
+<view wx:elif="{{arr}}" class="withFoot">
+  <view wx:if="{{!arr.completed && !shareMode}}" class="margin">
     <template is="shopEntry" data="{{sh,arrId:arr.id}}"/>
   </view>
   <block wx:if="{{selected}}">
@@ -10,7 +16,7 @@
         <view wx:for="{{arr.rows}}" wx:key="id" class="dishTab {{item.id===selected.id?'chosen':''}}" bindtap="select" data-id="{{item.id}}">
           <view class="relative">
             <template is="pic" data="{{r:item,size:120,radius:32}}"/>
-            <view wx:if="{{item.by!==me}}" class="corner">
+            <view wx:if="{{item.addedBy&&userId?item.addedBy!==userId:item.by!==me}}" class="corner">
               <template is="avatar" data="{{user:item.picker,size:40}}"/>
             </view>
           </view>
@@ -23,7 +29,7 @@
         <view class="grow">
           <view class="sectionName">{{selected.name}}</view>
           <view class="minirow tiny muted mt4">
-            <template is="avatar" data="{{user:selected.picker,size:32}}"/>{{selected.by===me?'我':selected.by}}点的 · {{selected.steps.length}} 步</view>
+            <template is="avatar" data="{{user:selected.picker,size:32}}"/>{{(selected.addedBy&&userId?selected.addedBy===userId:selected.by===me)?'我':selected.by}}点的 · {{selected.steps.length}} 步</view>
         </view>
         <view>
           <text class="number">{{selected.mins}}</text>
@@ -37,7 +43,7 @@
         <template is="legend" data="{{legend}}"/>
       </view>
       <view class="row mt12">
-        <button class="btn slim ghost grow" data-page="recipe" data-id="{{selected.id}}" data-arr="{{arr.id}}" bindtap="go">看详情</button>
+        <button class="btn slim ghost grow" data-page="recipe" data-id="{{selected.id}}" data-arr="{{shareMode?'':arr.id}}" data-share="{{shareToken}}" bindtap="go">看详情</button>
         <button wx:if="{{!arr.completed}}" class="btn slim outline grow" data-id="{{selected.id}}" bindtap="changeDish">换一道</button>
       </view>
       <view class="mt16 rule">
@@ -46,13 +52,13 @@
     </view>
     <view class="footer">
       <button wx:if="{{!arr.completed}}" class="btn ghost" bindtap="changeDish">+ 加一道</button>
-      <button class="btn {{arr.completed?'soft':''}}" bindtap="finish">{{arr.completed?'✓ 已完成':'这顿吃完了'}}</button>
+      <button class="btn {{arr.completed?'soft':''}}" bindtap="finish">{{arr.completed?'✓ 已完成 · 看记录卡':'这顿吃完了'}}</button>
     </view>
   </block>
   <block wx:else>
     <template is="empty" data="{{title:'清单空了',desc:'换菜把这几道都挪走了，再加几道吧'}}"/>
     <view class="actions">
-      <button class="btn" bindtap="changeDish">加一道</button>
+      <button wx:if="{{!arr.completed}}" class="btn" bindtap="changeDish">加一道</button>
     </view>
   </block>
 </view>
@@ -63,12 +69,12 @@
   </view>
 </block>
 <template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText}}"/>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
 <view wx:if="{{sheet==='record'}}" class="mask" bindtap="closeRecord">
   <view class="sheet" catchtap="noop">
     <view class="grip"/>
     <view class="sectionName">记上了</view>
-    <view class="small muted mt8">这是家里第 {{cookCount}} 顿，{{arr.day}}{{arr.mealType}}，这几道的「做过次数」都加了 1。</view>
+    <view class="small muted mt8">这是{{recordHouseholdName}}第 {{cookCount}} 顿，{{arr.day}}{{arr.mealType}}，这几道的「做过次数」都加了 1。</view>
     <scroll-view scroll-x class="horizontal mt12">
       <view class="strip">
         <view wx:for="{{arr.rows}}" wx:key="id" style="width:128rpx">
@@ -82,7 +88,7 @@
         <image src="/images/logo.png"/>星禾小灶</view>
       <view class="bold mt4 ell">{{arr.mealType}}吃了{{arr.names}}</view>
       <view class="previewCard">
-        <view class="between small bold">{{familyLabel}} · {{arr.mealType}}吃了
+        <view class="between small bold">{{recordHouseholdName}} · {{arr.mealType}}吃了
           <text class="tiny muted">{{arr.dateText}}</text>
         </view>
         <view class="minirow mt8">
@@ -95,7 +101,8 @@
       <view class="tiny muted">▣ 小程序</view>
     </view>
     <view class="row">
-      <button class="btn ghost grow" bindtap="preview">发到家庭群</button>
+      <button wx:if="{{recordShareToken}}" class="btn ghost grow" open-type="share" data-share="record">发到家庭群</button>
+      <button wx:else class="btn ghost grow" bindtap="preview">发到家庭群</button>
       <button class="btn grow" bindtap="publish">晒一晒</button>
     </view>
     <view class="center small muted mt12" bindtap="closeRecord">知道了</view>

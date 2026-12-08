@@ -46,4 +46,4 @@
     <button class="btn" loading="{{uploading}}" disabled="{{uploading}}" bindtap="publish">发布笔记</button>
   </view>
 </view>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

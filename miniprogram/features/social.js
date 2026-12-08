@@ -1,4 +1,5 @@
 const store = require('../model/store')
+const kitchenApi = require('../shared/kitchen-api')
 const {
   dataOf,
   navigate,
@@ -327,6 +328,12 @@ exports.favs = {
     if (favTabs.includes(query.tab)) this.setData({
       tab: query.tab
     })
+  },
+  async sync() {
+    await Promise.all([
+      kitchenApi.syncRecipes(store),
+      kitchenApi.syncDraft(store)
+    ])
   },
   read(data, ctx = accountContext()) {
     const tab = this.data.tab

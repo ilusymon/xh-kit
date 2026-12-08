@@ -13,6 +13,12 @@ type Household struct {
 	Summary
 	Pantry []string `json:"pantry" db:"-"`
 }
+type PersonalKitchen struct {
+	Summary
+	IsPersonal  bool     `json:"is_personal"`
+	DisplayName string   `json:"display_name"`
+	Pantry      []string `json:"pantry"`
+}
 type Member struct {
 	UserID  string `db:"user_id" json:"user_id"`
 	Display string `db:"display_name" json:"display_name"`

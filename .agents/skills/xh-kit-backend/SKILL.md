@@ -36,6 +36,23 @@ backend/
       service.go
       repo.go
       photo.go
+    recipe/                家庭菜谱录入、搜索、详情换算、版本编辑、归档与个人收藏
+      handler.go
+      service.go
+      repo.go
+      recipe.go
+    meal/                  家庭共享草稿、随机搭配、确认成餐、按日排程、待做餐改菜、手动完成快照、统计与餐后记录分享
+      handler.go
+      service.go
+      repo.go
+      completion_repo.go
+      meal.go
+    shopping/              单餐/多餐合并采购清单、人数调整、家庭常备、共享勾选、顺便带与采购分享
+      handler.go
+      service.go
+      repo.go
+      shopping.go
+    idempotency/           按家庭隔离的写操作 request_id 幂等核对与重放
     database/              共享连接池和事务执行
     token/                 不透明凭据生成与摘要
 ```
@@ -91,7 +108,7 @@ Go 路由装配位于 `backend/internal/router/`，公共 HTTP 实现位于 `bac
 ## HTTP 与 REST 契约
 
 - 路径以 `/api/v1` 开头，集合使用小写复数资源名词，资源 ID 放路径，筛选和分页放查询串。GET 查询、POST 创建、PUT 完整替换或设置单例子资源、PATCH 部分更新、DELETE 删除。家庭私有资源从 `/households/{household_id}` 进入。
-- 会话使用 `POST /sessions` 与 `GET /sessions/current`。邀请使用 `POST /households/{household_id}/invites`、`GET /invites/{token}`，接受邀请使用 `POST /invites/{token}/memberships`。选择家庭、退出家庭、解散家庭和确认图片分别使用 `PUT /households/{household_id}/selection`、`DELETE /households/{household_id}/members/current`、`DELETE /households/{household_id}`、`PUT /images/{id}/completion`。
+- 会话使用 `POST /sessions` 与 `GET /sessions/current`。个人模式自动初始化专属厨房使用 `GET /personal/kitchen`。邀请使用 `POST /households/{household_id}/invites`、`GET /invites/{token}`，接受邀请使用 `POST /invites/{token}/memberships`。选择家庭、退出家庭、解散家庭和确认图片分别使用 `PUT /households/{household_id}/selection`、`DELETE /households/{household_id}/members/current`、`DELETE /households/{household_id}`、`PUT /images/{id}/completion`。家庭菜谱使用 `/households/{household_id}/recipes` 及 `/favorite-recipes`；共享点菜草稿使用 `/households/{household_id}/draft`（及 `/drafts/{draft_id}`），餐次安排、手动完成快照、统计与餐后记录卡使用 `/households/{household_id}/meals`、`/meals/{meal_id}/completion`、`/meals/{meal_id}/shares`、`/stats` 及 `/meal-shares/{token}`；采购清单、人数调整、常备、勾选、顺便带与采购分享使用 `/households/{household_id}/shopping`、`/shopping/checks`、`/draft/diners`、`/meals/diners`、`/meals/{meal_id}/diners`、`/pantry`、`/meals/{meal_id}/extras`、`/shopping-shares` 及 `/shopping-shares/{token}`。
 - 原 `GET /session`、`POST /invites/preview`、`POST /invites/join` 作为 v1 兼容别名。新调用使用资源路径。变更已有路径、字段和语义时按 R01 处理兼容，并同步需求契约、请求/响应样例、服务端、小程序调用和受影响测试。
 - 公共包 `internal/api` 提供 `BindJSON`、`PathID`、`PageBounds`、`CursorPage`、`OK`、`Created`、`Fail`、`FailError` 和 `Page`。绑定失败或调用 `Fail`、`FailError` 后立即返回。新增公共错误码时在 `response.go` 定义 HTTP 状态及公开提示，同步 R01。
 - 用户身份来自认证会话。家庭 service 通过 `household.WithMember` 在同一事务中锁定有效成员，再按已校验的家庭 ID 访问资源。其他家庭资源领域复用这一公开权限入口及 `apperr.ErrForbidden`、`apperr.ErrNotFound`。本家路径下的外家资源返回 404，失效成员返回 403。创建家庭和接受邀请通过用户行锁串行化，重试沿用既有业务结果。
@@ -112,7 +129,7 @@ Go 路由装配位于 `backend/internal/router/`，公共 HTTP 实现位于 `bac
 
 ## 测试文件与验证
 
-- Go 测试代码统一放在 `backend/tests/<module>/`，以 `*_test.go` 命名，使用 `<module>_test` 包调用组件公开入口，由 `go test ./...` 自动发现执行。当前模块为 `api`、`app`、`config`、`database`、`household`、`photos`、`router`、`session`。
+- Go 测试代码统一放在 `backend/tests/<module>/`，以 `*_test.go` 命名，使用 `<module>_test` 包调用组件公开入口，由 `go test ./...` 自动发现执行。当前模块为 `api`、`app`、`config`、`database`、`household`、`logging`、`meal`、`photos`、`recipe`、`router`、`session`。
 - 生产组件通过公开的配置加载、微信换码、存储构造及单批图片回收入口支持独立调用。集中测试通过这些入口或 HTTP handler 验证可观察行为，依赖由构造参数或调用参数传入。
 - 固定请求、预期响应及其他数据夹具放在 `backend/tests/testdata/`，按能力分子目录，由测试代码加载。迁移夹具时核对迁移前后的用例数量，并让文件缺失或解析失败显式导致测试失败。
 - 小程序的 JavaScript 测试位于 `miniprogram/tests/`，使用 Node 测试入口执行。

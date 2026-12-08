@@ -10,13 +10,16 @@ const colors = {
   '小火': ['#3A78E8', '#2A62C9', '#E3ECFC'],
   '备菜': ['#B9C0B8', '#5E665F', '#ECEFEA']
 }
-const iso = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(num => String(num).padStart(2, '0')).join('-')
-const today = () => iso(new Date())
-const parse = day => new Date(...day.split('-').map((part, index) => Number(part) - (index === 1 ? 1 : 0)))
+const SHANGHAI_OFFSET_MS = 8 * 3600 * 1000
+const today = () => {
+  const date = new Date(Date.now() + SHANGHAI_OFFSET_MS)
+  return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()].map(num => String(num).padStart(2, '0')).join('-')
+}
+const parse = day => new Date(Date.UTC(...day.split('-').map((part, index) => Number(part) - (index === 1 ? 1 : 0))))
 const offset = (day, num) => {
   const date = parse(day);
-  date.setDate(date.getDate() + num);
-  return iso(date)
+  date.setUTCDate(date.getUTCDate() + num);
+  return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()].map(n => String(n).padStart(2, '0')).join('-')
 }
 const age = day => Math.round((parse(today()) - parse(day)) / 86400000)
 const dateText = day => day ? `${+day.slice(5,7)}月${+day.slice(8)}日` : ''
@@ -26,7 +29,7 @@ const dayText = day => ({
   '-1': '明天',
   '-2': '后天'
 })[age(day)] || dateText(day)
-const weekday = day => '周' + '日一二三四五六' [parse(day).getDay()]
+const weekday = day => '周' + '日一二三四五六' [parse(day).getUTCDay()]
 const uid = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 const avatar = name => ({
   name: name || '我',
@@ -74,6 +77,8 @@ function empty(isGuest) {
     following: [],
     mealType: seed.defaults.mealType,
     mealDate: today(),
+    draftId: '',
+    draftRevision: 1,
     recipes: [],
     posts: shiftedPosts(true),
     arrangements: [],
@@ -109,6 +114,8 @@ function demo() {
     v: SCHEMA_VERSION,
     demo: true,
     mealDate: now,
+    draftId: 'demo-draft',
+    draftRevision: 1,
     recipes: data.recipes,
     posts: data.posts,
     arrangements: data.arrangements,
@@ -219,6 +226,7 @@ function dishes(arr) {
     const recipe = arr && arr.completed && arr.snapshot ? arr.snapshot[index] : byId(item.id);
     return recipe && Object.assign(recipeView(recipe), {
       by: item.by,
+      addedBy: item.addedBy || '',
       picker: avatar(item.by)
     })
   }).filter(Boolean)

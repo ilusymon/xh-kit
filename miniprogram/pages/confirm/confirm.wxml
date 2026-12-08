@@ -17,7 +17,7 @@
       </view>
     </view>
     <view class="panel list margin mt16">
-      <template is="draftRows" data="{{rows,me}}"/>
+      <template is="draftRows" data="{{rows,me,userId}}"/>
       <view class="line center link" bindtap="addDish">+ 加一道</view>
     </view>
     <view class="footer">
@@ -32,4 +32,4 @@
   </block>
 </view>
 <template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText}}"/>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>

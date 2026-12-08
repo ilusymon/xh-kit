@@ -117,7 +117,7 @@ test('未登录写操作与受保护路由弹出登录卡，公开浏览放行�
   assert.ok(toasts.includes('登录成功'))
 })
 
-test('新账号空状态文案、个人/家庭模式链接及演示数据加载与清空闭环', t => {
+test('新账号空状态文案、个人/家庭模式链接及演示数据加载与清空闭环', async t => {
   const storage = new Map()
   const toasts = []
   global.wx = {
@@ -151,13 +151,13 @@ test('新账号空状态文案、个人/家庭模式链接及演示数据加载�
   const home = createPageInstance('index', kitchen.index)
   home.refresh()
   assert.equal(home.data.family, '我的小灶')
+  assert.equal(home.data.hasArrangements, false)
   assert.equal(home.data.quick.length, 0)
-  assert.equal(home.data.quickEmptyText, '还没有菜谱，录一道或去「发现」看看吧')
   assert.equal(home.data.old.length, 0)
-  assert.equal(home.data.oldEmptyText, '还没有菜谱，做过的菜会记在这里')
 
-  // 空菜谱下点「随便来三道」给出明确提示
-  home.random()
+  // 空菜谱下（含未加入家庭的个人模式）点「随便来三道」直接给出明确录菜提示，不强制建家
+  await home.random()
+  assert.equal(home.data.sheet, '')
   assert.equal(toasts.pop(), '家里还没有菜谱，先去录一道或去「发现」看看')
 
   // 菜谱页与选菜抽屉空文案

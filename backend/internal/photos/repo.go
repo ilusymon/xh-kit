@@ -43,7 +43,8 @@ func uploadReferenced(ctx context.Context, tx *sqlx.Tx, key string) (bool, error
 	var used bool
 	err := tx.GetContext(ctx, &used, `SELECT EXISTS(SELECT 1 FROM recipe WHERE cover_key=?)
  OR EXISTS(SELECT 1 FROM note WHERE cover_key=?) OR EXISTS(SELECT 1 FROM cook_run_dish WHERE cover_key=?)
- OR EXISTS(SELECT 1 FROM app_user WHERE avatar_key=?)`, key, key, key, key)
+ OR EXISTS(SELECT 1 FROM meal_completion_dish WHERE cover_key=?)
+ OR EXISTS(SELECT 1 FROM app_user WHERE avatar_key=?)`, key, key, key, key, key)
 	return used, err
 }
 

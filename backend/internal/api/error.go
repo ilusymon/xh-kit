@@ -15,6 +15,15 @@ func FailError(c *gin.Context, err error) {
 		Fail(c, ValidationError, ErrorDetail{Field: validation.Field, Issue: validation.Reason})
 		return
 	}
+	var conflict *apperr.RevisionConflictError
+	if errors.As(err, &conflict) {
+		field := conflict.Field
+		if field == "" {
+			field = "revision"
+		}
+		Fail(c, RevisionConflict, ErrorDetail{Field: field, CurrentRevision: conflict.CurrentRevision})
+		return
+	}
 	code := InternalError
 	switch {
 	case errors.Is(err, apperr.ErrUnauthenticated):
@@ -27,6 +36,14 @@ func FailError(c *gin.Context, err error) {
 		code = HouseholdOwnerCannotLeave
 	case errors.Is(err, apperr.ErrNotFound):
 		code = ResourceNotFound
+	case errors.Is(err, apperr.ErrIdempotencyConflict):
+		code = IdempotencyConflict
+	case errors.Is(err, apperr.ErrEmptyDraft):
+		code = EmptyDraft
+	case errors.Is(err, apperr.ErrRecipeNameTaken):
+		code = RecipeNameTaken
+	case errors.Is(err, apperr.ErrMealCompleted):
+		code = MealCompleted
 	case errors.Is(err, apperr.ErrInviteInvalid):
 		code = InviteInvalid
 	}

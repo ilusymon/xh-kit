@@ -1,24 +1,40 @@
 <import src="../../templates/ui.wxml"/>
 <template name="buyRow">
   <view class="row line">
-    <view class="check {{row.bought?'checked':''}}" data-key="{{row.key}}" bindtap="check">{{row.bought?'✓':''}}</view>
+    <view class="check {{row.bought?'checked':''}}" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">{{row.bought?'✓':(row.partial?'−':'')}}</view>
     <view class="grow">
-      <view class="between {{row.bought?'strike':''}}" data-key="{{row.key}}" bindtap="check">
-        <text class="bold">{{row.name}}</text>
+      <view class="between {{row.bought?'strike':''}}" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">
+        <view class="minirow grow">
+          <text class="bold">{{row.name}}</text>
+          <text wx:if="{{row.partial}}" class="badge">部分已买</text>
+        </view>
         <text class="small bold">{{row.amt}}</text>
       </view>
       <view class="between buyMeta tiny muted mt4">
-        <text class="grow ell" data-key="{{row.key}}" bindtap="check">{{extra?'自己加的':row.from}}</text>
-        <text wx:if="{{extra}}" class="blue" data-name="{{row.name}}" bindtap="removeExtra">删掉</text>
+        <text class="grow ell" data-key="{{row.key}}" data-ingredient-id="{{row.ingredientId}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" data-bought="{{row.bought}}" bindtap="check">{{extra?(row.mealLabel?'顺便带 · '+row.mealLabel:'自己加的'):row.from}}</text>
+        <text wx:if="{{extra}}" class="blue" data-name="{{row.name}}" data-extra-id="{{row.extraId}}" data-meal-id="{{row.mealId}}" bindtap="removeExtra">删掉</text>
         <text wx:elif="{{!row.bought}}" data-name="{{row.name}}" class="blue" bindtap="pantry">家里常备</text>
       </view>
     </view>
   </view>
 </template>
 <template is="nav" data="{{nav,back:true,title:'买菜清单'}}"/>
-<view wx:if="{{rows.length}}" class="withFoot">
+<block wx:if="{{shareBlocked}}">
+  <template is="empty" data="{{title:'无法查看这份清单',desc:shareBlocked}}"/>
+  <view class="actions">
+    <button class="btn" data-page="index" bindtap="go">回首页</button>
+  </view>
+</block>
+<block wx:elif="{{shareInvalid}}">
+  <template is="empty" data="{{title:'清单已失效',desc:shareInvalid}}"/>
+  <view class="actions">
+    <button class="btn" data-page="index" bindtap="go">回首页</button>
+  </view>
+</block>
+<view wx:elif="{{hasContent}}" class="withFoot">
+  <view wx:if="{{resolvedFromDraft}}" class="panel margin mt8 small muted">原草稿已确认安排，已自动定位到对应餐次的实时采购清单。</view>
   <view class="pad20 mt8">
-    <view class="small muted">{{source}} · {{rows.length}} 道 · 用量按 {{diners}} 个人吃来算</view>
+    <view class="small muted">{{source}} · {{dishCount}} 道 · 用量按 {{diners}} 个人吃来算</view>
     <view>
       <text class="huge {{sh.left?'':'blue'}}">{{sh.left}}</text>
       <text class="muted"> {{!sh.total?'样要买 · 食材都在常备里了':sh.left?'样还没买 · 共 '+sh.total+' 样':'样没买，'+sh.total+' 样都齐了'}}</text>
@@ -39,6 +55,7 @@
         <template is="stepper" data="{{value:diners}}"/>
       </view>
     </view>
+    <view wx:if="{{dinersScopeNote}}" class="tiny muted mt6 right">{{dinersScopeNote}}</view>
   </view>
   <view wx:for="{{sh.groups}}" wx:key="name" class="margin mt16">
     <view class="between">
@@ -57,6 +74,10 @@
       <block wx:for="{{sh.extras}}" wx:key="key">
         <template is="buyRow" data="{{row:item,extra:true}}"/>
       </block>
+      <view wx:if="{{mealOptions.length > 1}}" class="chips mt12">
+        <text class="tiny muted" style="align-self:center">加到：</text>
+        <text wx:for="{{mealOptions}}" wx:key="id" class="chip {{extraMealId===item.id?'on':''}}" data-id="{{item.id}}" bindtap="pickExtraMeal">{{item.label}}</text>
+      </view>
       <view class="row" style="padding-top:24rpx">
         <input class="input grow" placeholder="菜谱外的，比如 一把香菜、酸奶" value="{{extra}}" bindinput="typeExtra" bindconfirm="addExtra"/>
         <button class="btn dark slim" bindtap="addExtra">加上</button>
@@ -72,7 +93,7 @@
       <view wx:for="{{sh.pantry}}" wx:key="key" class="between line">
         <view class="grow">
           <text class="bold">{{item.name}}</text>
-          <text class="small muted">{{item.amt}}</text>
+          <text class="small muted"> {{item.amt}}</text>
           <view class="tiny muted">{{item.from}}</view>
         </view>
         <text class="small blue" bindtap="pantry" data-name="{{item.name}}">用完了</text>
@@ -95,7 +116,7 @@
   <view class="sheet" catchtap="noop">
     <view class="grip"/>
     <view class="sectionName">发到家庭群</view>
-    <view class="muted small mt6">这是这张清单的分享预览。本地演示不会发消息，也不会同步勾选状态。</view>
+    <view class="muted small mt6">{{shareToken?'家人点开卡片就能一起勾选买菜状态，非家庭成员无法查看。':'当前为本地演示，不会真的发出去。'}}</view>
     <view class="sharePreview">
       <view class="shareBrand tiny muted">
         <image src="/images/logo.png"/>星禾小灶</view>
@@ -113,7 +134,8 @@
       </view>
       <view class="tiny muted">▣ 小程序</view>
     </view>
-    <button class="btn" bindtap="send">发到微信群</button>
+    <button wx:if="{{shareToken}}" class="btn" open-type="share" data-share="shopping">发到微信群</button>
+    <button wx:else class="btn" bindtap="send">发到微信群</button>
   </view>
 </view>
-<template is="loginSheet" data="{{sheet,loggingIn}}"/>
+<template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
