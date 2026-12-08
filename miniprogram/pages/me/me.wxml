@@ -1,5 +1,7 @@
 <import src="../../templates/ui.wxml"/>
 <import src="../../templates/invite.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'我的'}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,title:'我的'}}"/>
 <view wx:if="{{!loggedIn}}" class="bottom">
   <view class="guestHero center">
@@ -19,11 +21,11 @@
     </view>
   </view>
 </view>
-<view wx:else class="bottom">
-  <view wx:if="{{!ready && error}}" class="panel margin between mt8">
+<view wx:elif="{{!ready && error}}" class="panel margin between mt8">
     <view class="small muted grow">{{error}}</view>
     <button class="btn slim ghost" bindtap="refresh">重试</button>
-  </view>
+</view>
+<view wx:else class="bottom">
   <view wx:if="{{household}}" class="pad20 row mt4">
     <template is="avatar" data="{{user:user||soloUser,size:120}}"/>
     <view class="grow">
@@ -113,3 +115,4 @@
     </view>
   </view>
 </view>
+</block>

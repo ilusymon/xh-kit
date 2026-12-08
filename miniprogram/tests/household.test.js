@@ -24,6 +24,37 @@ test('两页同名称呼按 ID 展示，仅当前账号标为我，并识别家�
   assert.equal(seen.length, 4)
 })
 
+test('家庭页切回时保留成员和统计，整批数据就绪后才替换', async t => {
+  let name = '旧厨房'
+  const app = {api: {
+    getSession: () => ({user_id: '21'}),
+    cacheKey: () => 'household-refresh',
+    async request({path}) {
+      return path === '/households/current' ? {data: {id: '7', name}} : {data: {items: []}}
+    }
+  }}
+  global.getApp = () => app
+  t.after(() => { delete global.getApp; store.setScope(store.GUEST_SCOPE) })
+  const page = {data: {}, setData(values) { Object.assign(this.data, values) }}
+  await refreshHousehold.call(page, () => ({cookCount: 1}))
+  name = '新厨房'
+  let finishStats, statsStarted
+  const pending = new Promise(resolve => { statsStarted = resolve })
+  const refresh = refreshHousehold.call(page, () => {
+    statsStarted()
+    return new Promise(resolve => { finishStats = resolve })
+  })
+  assert.equal(page.data.ready, true)
+  assert.equal(page.data.household.name, '旧厨房')
+  await pending
+  assert.equal(page.data.household.name, '旧厨房')
+  assert.equal(page.data.cookCount, 1)
+  finishStats({cookCount: 2})
+  await refresh
+  assert.equal(page.data.household.name, '新厨房')
+  assert.equal(page.data.cookCount, 2)
+})
+
 test('我的页链接按创建人/普通成员/个人模式区分解散或退出入口', () => {
   const data = store.get()
   const soloLinks = profile.buildLinks(data, null, false)

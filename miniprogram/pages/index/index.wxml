@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'开饭'}}"/>
+<block wx:else>
 <view class="bottom indexPage">
   <template is="nav" data="{{nav}}"/>
   <view wx:if="{{last}}" class="panel margin row" style="background:#1B1F1C;color:white">
@@ -89,3 +91,4 @@
   </block>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

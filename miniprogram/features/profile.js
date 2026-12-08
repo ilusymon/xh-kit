@@ -1,6 +1,6 @@
 const store = require('../model/store')
 const kitchenApi = require('../shared/kitchen-api')
-const { hasSession, exitHousehold, isHouseholdOwner } = require('../shared/household')
+const { refreshHousehold, exitHousehold, isHouseholdOwner } = require('../shared/household')
 const {
   dataOf,
   navigate,
@@ -77,10 +77,9 @@ exports.me = {
     soloName: '我',
     soloUser: store.avatar('我')
   },
-  read(data, ctx = accountContext()) {
+  read(data, ctx = accountContext(), members = this.data.members, serverStats = this.data.serverStats) {
     const myName = ctx.me || store.actor()
     const mine = data.posts.filter(post => post.author === myName || (data.demo && post.author === store.seed.app.me))
-    const serverStats = this.serverStats || null
     const top = serverStats && Array.isArray(serverStats.top_recipes)
       ? serverStats.top_recipes.map(tr => ({
         id: String(tr.recipe_id),
@@ -90,12 +89,12 @@ exports.me = {
       }))
       : data.recipes.filter(recipe => recipe.made).sort((left, right) => right.made - left.made).slice(0, 4)
     const soloLabel = data.demo ? store.seed.app.me : (ctx.me || '我')
-    const targetHousehold = (this.data && this.data.household) || ctx.household
-    const owner = Boolean((this.data && this.data.isOwner) || ctx.isOwner || isHouseholdOwner(targetHousehold, ctx.userId, this.data && this.data.members))
+    const targetHousehold = ctx.household
+    const owner = ctx.isOwner || isHouseholdOwner(targetHousehold, ctx.userId, members)
     const recipeCount = serverStats ? Number(serverStats.recipe_count) || 0 : data.recipes.length
     const cookCount = serverStats ? Number(serverStats.cook_count) || 0 : data.cookCount
     const statByUser = new Map((serverStats && Array.isArray(serverStats.members) ? serverStats.members : []).map(m => [String(m.user_id), m]))
-    const currentMembers = (this.data && Array.isArray(this.data.members) ? this.data.members : []).map(member => {
+    const currentMembers = (members || []).map(member => {
       const ms = statByUser.get(String(member.user_id))
       if (!ms) return member
       return Object.assign({}, member, {
@@ -137,28 +136,15 @@ exports.me = {
   methods: Object.assign({}, invite, {
     exitHousehold,
     async refresh() {
-      await require('../shared/household').refreshHousehold.call(this)
-      if (this.data.loggedIn) {
+      await refreshHousehold.call(this, async snapshot => {
         const [, stats] = await Promise.all([
           kitchenApi.syncRecipes(store).catch(() => {}),
           kitchenApi.fetchStats(store).catch(() => null),
           kitchenApi.fetchPantry(store).catch(() => null)
         ])
-        this.serverStats = stats
-      } else {
-        this.serverStats = null
-      }
-      const ctx = accountContext()
-      const household = this.data.household
-      const next = exports.me.read.call(this, store.get(), Object.assign({}, ctx, {
-        loggedIn: this.data.loggedIn,
-        household,
-        isOwner: this.data.isOwner,
-        me: this.data.me || ctx.me
-      }))
-      this.setData(Object.assign({
-        loggedIn: hasSession(getApp()?.api)
-      }, next))
+        const serverStats = stats || (this.householdScope === store.getScope() && this.data.serverStats) || null
+        return {serverStats, ...exports.me.read.call(this, store.get(), accountContext(), snapshot.members, serverStats)}
+      })
     },
     login() {
       this.openLogin()

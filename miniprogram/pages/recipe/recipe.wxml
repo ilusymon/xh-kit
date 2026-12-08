@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'菜谱详情',back:true}}"/>
+<block wx:else>
 <view class="statusShade" style="height:{{nav.top + 20}}px"/>
 <view wx:if="{{r}}" class="withFoot">
   <view class="hero">
@@ -65,3 +67,4 @@
   </view>
 </block>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

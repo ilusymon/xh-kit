@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'我的收藏',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:tab==='我的笔记'?'我的笔记':'我的收藏'}}"/>
 <view wx:if="{{!loggedIn}}">
   <template is="empty" data="{{title:'还没登录',desc:'登录后查看收藏的笔记、菜谱和自己发的笔记'}}"/>
@@ -32,3 +34,4 @@
   </block>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'安排列表',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:'安排列表',action:'+ 新安排',target:'recipes'}}"/>
 <view wx:if="{{groups.length}}" class="margin withFoot timeline">
   <view wx:for="{{groups}}" wx:key="date" class="dayGroup">
@@ -31,3 +33,4 @@
   <button class="btn" bindtap="shop">查看采购清单 · {{selected.length}} 餐</button>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

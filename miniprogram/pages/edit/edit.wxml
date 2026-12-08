@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'录一道家里的菜',back:true}}"/>
+<block wx:else>
 <view wx:if="{{!loggedIn}}">
   <template is="nav" data="{{nav,back:true,title:'录一道家里的菜'}}"/>
   <template is="empty" data="{{title:'还没登录',desc:'登录后才能录入和编辑菜谱'}}"/>
@@ -104,3 +106,4 @@
 </view>
 <template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText,photoOptions}}"/>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

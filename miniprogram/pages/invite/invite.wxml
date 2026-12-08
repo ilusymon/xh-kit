@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{loading}}" is="pagePlaceholder" data="{{nav,back:true,title:'加入家庭'}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:'加入家庭'}}"/>
 <view wx:if="{{!loggedIn}}">
   <template is="empty" data="{{title:'登录后加入家庭',desc:'先完成微信登录，再确认家庭称呼加入'}}"/>
@@ -23,4 +25,4 @@
     <button class="btn" bindtap="load">重新读取</button>
   </view>
 </view>
-<view wx:else class="pad20 small muted mt12">正在读取邀请…</view>
+</block>

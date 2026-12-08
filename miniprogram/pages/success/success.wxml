@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'安排结果',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true}}"/>
 <view wx:if="{{arr}}" class="withFoot center">
   <view class="circleOK" style="margin-top:40rpx">✓</view>
@@ -25,4 +27,5 @@
   <view class="actions">
     <button class="btn" data-page="schedule" bindtap="go">查看所有安排</button>
   </view>
+</block>
 </block>

@@ -18,6 +18,8 @@
     </view>
   </view>
 </template>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'买菜清单',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:'买菜清单'}}"/>
 <block wx:if="{{shareBlocked}}">
   <template is="empty" data="{{title:'无法查看这份清单',desc:shareBlocked}}"/>
@@ -139,3 +141,4 @@
   </view>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

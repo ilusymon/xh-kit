@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'家里的菜谱'}}"/>
+<block wx:else>
 <view class="catalogPage">
   <template is="nav" data="{{nav,title:'家里的菜谱',sub:count+' 道'}}"/>
   <view class="row pad searchbar">
@@ -73,3 +75,4 @@
   </view>
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

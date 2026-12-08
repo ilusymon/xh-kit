@@ -10,6 +10,22 @@
     </view>
   </view>
 </template>
+<template name="pagePlaceholder">
+  <template is="nav" data="{{nav,title,back}}"/>
+  <block wx:if="{{pageError}}">
+    <template is="empty" data="{{title:'加载失败',desc:pageError}}"/>
+    <view class="actions"><button class="btn" bindtap="loadPage">重新加载</button></view>
+  </block>
+  <view wx:else class="skeleton" aria-role="text" aria-label="正在加载">
+    <view class="skeletonTitle"/>
+    <view class="skeletonPanel">
+      <view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="row skeletonRow">
+        <view class="skeletonThumb"/>
+        <view class="grow"><view class="skeletonLine"/><view class="skeletonLine short"/></view>
+      </view>
+    </view>
+  </view>
+</template>
 <template name="pic">
   <view class="pic" style="width:{{size}}rpx;height:{{size}}rpx;border-radius:{{radius}}rpx;font-size:{{size * 0.38}}rpx">
     <image wx:if="{{r.pic}}" src="{{r.pic}}" mode="aspectFill"/>

@@ -52,18 +52,22 @@ function isHouseholdOwner(household, userId, members = []) {
   return Array.isArray(members) && members.some(row => row.user_id === userId && (row.owner || row.is_owner))
 }
 
-async function refreshHousehold() {
+async function refreshHousehold(details) {
   const serial = this.householdLoad = (this.householdLoad || 0) + 1
   const app = typeof getApp === 'function' ? getApp() : null
   const api = app && app.api
   if (!hasSession(api)) {
+    this.householdScope = null
     applyScope(api, null)
     const guest = {loggedIn: false, ready: true, error: '', homes: [], household: null, isOwner: false, members: [], me: '', user: null}
     if (app) app.account = guest
     this.setData({...guest, sheet: ''})
     return
   }
-  this.setData({loggedIn: true, ready: false, error: '', household: null, isOwner: false, members: [], me: '', user: null, sheet: ''})
+  const keepContent = this.householdScope === store.getScope()
+  if (!keepContent) {
+    this.setData({loggedIn: true, ready: false, error: '', household: null, isOwner: false, members: [], me: '', user: null, sheet: ''})
+  }
   try {
     const {data: household} = await api.request({path: '/households/current'})
     const homes = await listAll(api, '/households')
@@ -92,18 +96,28 @@ async function refreshHousehold() {
       user: myself?.user || null
     }
     if (app) app.account = snapshot
-    this.setData(snapshot)
+    const scope = store.getScope()
+    const extra = details ? await details(snapshot) : {}
+    if (serial !== this.householdLoad || scope !== store.getScope()) return
+    this.householdScope = scope
+    this.setData({...snapshot, ...extra})
   } catch (error) {
     if (serial !== this.householdLoad) return
     if (error && error.code === 'UNAUTHENTICATED') {
       if (api && api.clearSession) api.clearSession()
+      this.householdScope = null
       applyScope(api, null)
       const guest = {loggedIn: false, ready: true, error: '', homes: [], household: null, isOwner: false, members: [], me: '', user: null}
       if (app) app.account = guest
       this.setData(guest)
       return
     }
-    this.setData({loggedIn: true, ready: false, error: error.message})
+    if (keepContent && this.householdScope === store.getScope() && error.code !== 'HOUSEHOLD_FORBIDDEN') {
+      wx.showToast({title: error.message || '刷新失败', icon: 'none'})
+      return
+    }
+    this.householdScope = null
+    this.setData({loggedIn: true, ready: false, error: error.message, household: null, members: [], isOwner: false})
   }
 }
 

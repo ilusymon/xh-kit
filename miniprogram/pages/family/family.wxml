@@ -1,5 +1,7 @@
 <import src="../../templates/ui.wxml"/>
 <import src="../../templates/invite.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'家里人',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:'家里人'}}"/>
 <view wx:if="{{!loggedIn}}">
   <template is="empty" data="{{title:'还没登录',desc:'登录后可以创建或加入家庭，和家人一起点菜、录菜谱'}}"/>
@@ -80,3 +82,4 @@
 </view>
 <template is="loginSheet" data="{{sheet,loggingIn}}"/>
 <template is="inviteSheet" data="{{sheet,invitation}}"/>
+</block>

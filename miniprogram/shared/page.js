@@ -77,6 +77,8 @@ module.exports = function(name, options) {
         color: store.colors[label][0]
       })),
       loggedIn: false,
+      pageLoading: true,
+      pageError: '',
       loggingIn: false,
       userId: '',
       hasHousehold: false,
@@ -93,9 +95,7 @@ module.exports = function(name, options) {
         pic: store.image(key)
       }))
     }, options.initial || {}),
-    async onLoad(query) {
-      this.loadingPage = true
-      await getApp().ready
+    onLoad(query) {
       this.query = {};
       Object.keys(query || {}).forEach(key => {
         try {
@@ -113,20 +113,47 @@ module.exports = function(name, options) {
           right: rect && rect.left ? info.windowWidth - rect.left + 8 : 104
         }
       });
-      if (options.start) options.start.call(this, this.query)
-      this.loadingPage = false
-      this.refresh()
-      if (typeof this.syncRemote === 'function') {
-        await this.syncRemote()
+    },
+    onShow() {
+      return this.loadPage()
+    },
+    async loadPage() {
+      const scope = store.getScope()
+      if (this.requestScope === scope) return
+      this.requestScope = scope
+      const seq = this.loadSeq = (this.loadSeq || 0) + 1
+      const first = this.data.pageLoading || this.data.pageError || this.renderedScope !== scope
+      if (first) this.setData({pageLoading: true, pageError: ''})
+      try {
+        if (!this.started) {
+          await getApp().ready
+          if (seq !== this.loadSeq) return
+          this.requestScope = store.getScope()
+          if (options.start) options.start.call(this, this.query)
+          this.started = true
+        }
+        if (options.sync && hasSession(getApp().api)) {
+          const error = await this.syncRemote()
+          if (error) throw error
+        } else {
+          await this.refresh()
+        }
+        if (seq !== this.loadSeq) return
+        this.renderedScope = store.getScope()
+        if (first) this.setData({pageLoading: false, pageError: ''})
+      } catch (error) {
+        if (seq !== this.loadSeq) return
+        const message = error.message || '加载失败，请重试'
+        if (first) this.setData({pageLoading: false, pageError: message})
+        else toast(message)
+      } finally {
+        if (seq === this.loadSeq) this.requestScope = null
       }
     },
-    async onShow() {
-      if (!this.loadingPage) {
-        this.refresh()
-        if (typeof this.syncRemote === 'function') {
-          await this.syncRemote()
-        }
-      }
+    onUnload() {
+      this.loadSeq = (this.loadSeq || 0) + 1
+      this.syncSeq = (this.syncSeq || 0) + 1
+      this.householdLoad = (this.householdLoad || 0) + 1
     },
     async syncRemote() {
       if (!options.sync) return
@@ -141,6 +168,7 @@ module.exports = function(name, options) {
         if (seq === this.syncSeq && options.onSyncError) {
           options.onSyncError.call(this, error)
         }
+        return error
       }
     },
     refresh() {

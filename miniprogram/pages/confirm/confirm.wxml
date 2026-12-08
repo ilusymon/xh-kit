@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'确认安排',back:true}}"/>
+<block wx:else>
 <view class="withFoot">
   <template is="nav" data="{{nav,back:true,title:'确认安排'}}"/>
   <block wx:if="{{rows.length}}">
@@ -33,3 +35,4 @@
 </view>
 <template is="pickerSheet" data="{{sheet,sheetTitle,filter,pickList,pickHasRecipes,pickEmptyText}}"/>
 <template is="loginSheet" data="{{sheet,loggingIn,inviteCode}}"/>
+</block>

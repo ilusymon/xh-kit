@@ -10,8 +10,8 @@ Page(page('family', {
     ...require('../../shared/invite'),
     exitHousehold,
     async refresh() {
-      await refreshHousehold.call(this)
-      if (this.data.loggedIn && this.data.household) {
+      await refreshHousehold.call(this, async ({household, members}) => {
+        if (!household) return {cookCount: store.get().cookCount}
         const [stats, , pantry] = await Promise.all([
           kitchenApi.fetchStats(store).catch(() => null),
           kitchenApi.syncRecipes(store).catch(() => []),
@@ -19,7 +19,7 @@ Page(page('family', {
         ])
         const allRecipes = store.get().recipes.map(r => store.recipeView(r))
         const statByUser = new Map((stats && Array.isArray(stats.members) ? stats.members : []).map(m => [String(m.user_id), m]))
-        const enrichedMembers = (this.data.members || []).map(member => {
+        const enrichedMembers = members.map(member => {
           const uid = String(member.user_id)
           const ms = statByUser.get(uid)
           const recipes = allRecipes.filter(r => r.specialtyUserId ? String(r.specialtyUserId) === uid : r.who === member.display_name)
@@ -30,16 +30,14 @@ Page(page('family', {
           })
         })
         const nextHousehold = pantry
-          ? Object.assign({}, this.data.household, { pantry })
-          : this.data.household
-        this.setData({
+          ? Object.assign({}, household, { pantry })
+          : household
+        return {
           household: nextHousehold,
           members: enrichedMembers,
           cookCount: stats ? Number(stats.cook_count) || 0 : store.get().cookCount
-        })
-        return
-      }
-      this.setData({cookCount: store.get().cookCount})
+        }
+      })
     },
     async switchHome(event) {
       const home = this.data.homes[Number(event.detail.value)]

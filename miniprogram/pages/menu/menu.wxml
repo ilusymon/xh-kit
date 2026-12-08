@@ -1,4 +1,6 @@
 <import src="../../templates/ui.wxml"/>
+<template wx:if="{{pageLoading || pageError}}" is="pagePlaceholder" data="{{nav,pageError,title:'清单',back:true}}"/>
+<block wx:else>
 <template is="nav" data="{{nav,back:true,title:arr?arr.day+' · '+arr.mealType:'清单',sub:arr?arr.count+' 道 · 共 '+arr.total+' 分':''}}"/>
 <block wx:if="{{shareBlocked}}">
   <template is="empty" data="{{title:'无法查看这份餐单',desc:shareBlocked}}"/>
@@ -108,3 +110,4 @@
     <view class="center small muted mt12" bindtap="closeRecord">知道了</view>
   </view>
 </view>
+</block>

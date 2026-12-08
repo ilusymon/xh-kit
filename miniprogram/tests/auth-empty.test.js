@@ -20,6 +20,60 @@ function createPageInstance(name, feature, initialQuery = {}) {
   return instance
 }
 
+test('首次等待会话和业务响应，切回时保留内容，失败后可重试', async t => {
+  let sessionReady
+  let resolveSync, rejectSync
+  let requests = 0
+  const messages = []
+  const ready = new Promise(resolve => { sessionReady = resolve })
+  global.getApp = () => ({ready, api: {getSession: () => ({user_id: '21'})}})
+  global.wx = {
+    getWindowInfo: () => ({windowWidth: 375}),
+    getMenuButtonBoundingClientRect: () => null,
+    showToast: ({title}) => messages.push(title)
+  }
+  t.after(() => { delete global.getApp; delete global.wx })
+  const page = createPageInstance('recipe', {
+    async sync() {
+      requests++
+      this.dish = await new Promise((resolve, reject) => { resolveSync = resolve; rejectSync = reject })
+    },
+    read() { return {r: this.dish} }
+  })
+  page.onLoad({id: '1'})
+  const first = page.onShow()
+  assert.equal(page.data.pageLoading, true)
+  assert.equal(requests, 0)
+  sessionReady()
+  await Promise.resolve()
+  await page.onShow()
+  assert.equal(requests, 1)
+  assert.equal(page.data.pageLoading, true)
+  rejectSync(new Error('连接超时'))
+  await first
+  assert.equal(page.data.pageError, '连接超时')
+  assert.equal(page.data.pageLoading, false)
+
+  const retry = page.loadPage()
+  assert.equal(page.data.pageLoading, true)
+  resolveSync('第一版')
+  await retry
+  assert.equal(page.data.pageError, '')
+  assert.equal(page.data.r, '第一版')
+  const background = page.onShow()
+  assert.equal(page.data.pageLoading, false)
+  assert.equal(page.data.r, '第一版')
+  rejectSync(new Error('刷新超时'))
+  await background
+  assert.equal(page.data.r, '第一版')
+  assert.equal(page.data.pageError, '')
+  assert.deepEqual(messages, ['刷新超时'])
+  const next = page.onShow()
+  resolveSync('第二版')
+  await next
+  assert.equal(page.data.r, '第二版')
+})
+
 test('未登录访客态保持空私有数据，保留发现公开内容且不发家庭请求', async t => {
   const calls = []
   global.getApp = () => ({

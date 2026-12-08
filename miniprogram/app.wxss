@@ -5,6 +5,15 @@ page {
   font-variant-numeric: tabular-nums
 }
 
+.skeleton { padding: 36rpx 32rpx }
+.skeletonPanel { padding: 0 24rpx; border-radius: 24rpx; background: #fff }
+.skeletonRow { gap: 20rpx; padding: 26rpx 0 }
+.skeletonTitle, .skeletonThumb, .skeletonLine { background: #e2e7e1; border-radius: 10rpx }
+.skeletonTitle { width: 38%; height: 38rpx; margin-bottom: 28rpx }
+.skeletonThumb { width: 88rpx; height: 88rpx; border-radius: 16rpx }
+.skeletonLine { width: 70%; height: 24rpx }
+.skeletonLine.short { width: 44%; height: 18rpx; margin-top: 16rpx }
+
 view, button, input, textarea, scroll-view {
   box-sizing: border-box
 }
